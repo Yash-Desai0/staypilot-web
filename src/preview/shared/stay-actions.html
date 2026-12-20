@@ -1,0 +1,21 @@
+@let s = stay();
+@if (s.status === "Confirmed") {
+  @if (nav.page === "Reservations") {
+    <button spButton class="plain" (click)="actions.open('Cancel reservation', s)">Cancel</button>
+  }
+  @if (store.status(s.room) === "Needs cleaning") {
+    <button spButton class="amber" (click)="nav.go('Housekeeping')">Cleaning</button>
+  } @else if (s.from === day && store.status(s.room) === "Occupied") {
+    <span>Awaiting checkout</span>
+  } @else if (s.from === day) {
+    <button spButton (click)="actions.open('Check in', s)">Check in</button>
+  } @else {
+    <span>Confirmed</span>
+  }
+} @else if (s.status === "In house") {
+  @if (s.due) {
+    <button spButton (click)="actions.open('Record payment', s)">Pay {{ s.due | inr }}</button>
+  } @else {
+    <button spButton (click)="actions.open('Check out', s)">Check out</button>
+  }
+}

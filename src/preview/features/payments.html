@@ -1,0 +1,11 @@
+<div class="line panel">
+  <h2>Outstanding · {{ store.due | inr }}</h2>
+  Cash drawer · {{ store.drawer | inr }}
+</div>
+<section class="panel"><sp-stays [items]="unpaid" /></section>
+<section class="panel">
+  <h2>Payment history</h2>
+  @for (line of store.data.receipts; track $index) {
+    <p>{{ line }}</p>
+  }
+</section>

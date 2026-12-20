@@ -1,0 +1,43 @@
+<section class="panel">
+  <h2>Shift {{ store.data.shift }} · Current store.drawer {{ money(store.drawer) }}</h2>
+  <p>Opening {{ money(store.data.opening) }} + cash received {{ money(store.data.cash) }}</p>
+</section>
+<section class="panel">
+  <h2>Previous shift · Cash count</h2>
+  <p>Expected {{ money(store.data.expected) }} · Counted {{ money(store.data.counted) }}</p>
+  @if (store.shortage) {
+    <span class="badge amber">{{ money(store.shortage) }} difference</span>
+    @if (store.owner) {
+      <button spButton (click)="actions.open('Owner recount')">Owner recount</button>
+    }
+  } @else {
+    <p>{{ store.data.recounted ? "Recount matched · Review carry-forward" : "Balanced" }}</p>
+  }
+</section>
+<section class="panel">
+  <h2>At handover → Now</h2>
+  @for (item of store.data.snapshot; track item) {
+    <div class="line">
+      <strong>{{ item.label }}</strong
+      ><span
+        >{{ item.before }} →
+        {{
+          item.stay
+            ? item.stay.due
+              ? money(item.stay.due)
+              : "Settled"
+            : item.room?.dirty
+              ? "Dirty"
+              : "Ready"
+        }}</span
+      >
+      @if (item.ack) {
+        <span>{{ item.ack }}</span>
+      } @else {
+        <button spButton (click)="store.acknowledge(item)">Acknowledge</button>
+      }
+    </div>
+  } @empty {
+    <p>No carried items.</p>
+  }
+</section>

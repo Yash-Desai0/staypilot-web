@@ -1,0 +1,52 @@
+import { Component, inject, HostListener, viewChild, ElementRef } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { HotelStore } from '../core/hotel.store';
+import { Navigation, groups } from '../core/navigation';
+import { Preferences } from '../core/preferences.service';
+import { DeskActions } from '../core/desk-actions.service';
+import { ActionDialog } from '../shared/action-dialog';
+import { Button } from '../shared/button';
+@Component({
+  selector: 'app-root',
+  imports: [RouterOutlet, FormsModule, ActionDialog, Button],
+  templateUrl: './shell.html',
+  host: { '[class.compact]': 'prefs.options().compact', '[class.narrow]': 'prefs.options().icons' },
+})
+export class Shell {
+  readonly store = inject(HotelStore);
+  readonly nav = inject(Navigation);
+  readonly prefs = inject(Preferences);
+  readonly actions = inject(DeskActions);
+  readonly groups = groups;
+  readonly options = [
+    ['icons', 'Icons-only sidebar'],
+    ['compact', 'Compact layout'],
+    ['confirmReady', 'Confirm room readiness'],
+  ] as const;
+  readonly settings = viewChild.required<ElementRef<HTMLDialogElement>>('settings');
+  readonly profile = viewChild.required<ElementRef<HTMLDialogElement>>('profile');
+  expanded = new Set(groups.map((g) => g.label));
+  flyout = '';
+  toggle(label: string) {
+    if (this.prefs.options().icons && !this.nav.menu) {
+      this.flyout = this.flyout === label ? '' : label;
+      return;
+    }
+    if (!this.expanded.delete(label)) this.expanded.add(label);
+  }
+  @HostListener('document:keydown.escape')
+  close() {
+    this.flyout = '';
+    this.nav.menu = false;
+  }
+  visit(p: string) {
+    this.close();
+    this.nav.go(p);
+  }
+  changeContext() {
+    this.store.revision.update((n) => n + 1);
+    this.profile().nativeElement.close();
+    this.visit('Overview');
+  }
+}

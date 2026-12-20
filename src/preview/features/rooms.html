@@ -1,0 +1,38 @@
+@if (nav.page === "Rooms") {
+  <div class="filters line">
+    <label
+      >Room status
+      <select [(ngModel)]="store.roomFilter">
+        @for (
+          state of ["All", "Occupied", "Available", "Reserved", "Needs cleaning", "Maintenance"];
+          track state
+        ) {
+          <option>{{ state }}</option>
+        }
+      </select>
+    </label>
+    <button spButton class="plain" (click)="store.roomFilter = 'All'">Show all rooms</button>
+  </div>
+}
+<div class="grid">
+  @for (r of nav.page === "Rooms" ? store.filteredRooms : store.tasks; track r) {
+    <section class="panel">
+      <div class="line">
+        <h2>Room {{ r.number }}</h2>
+        <span class="badge" [attr.data-state]="store.status(r)">{{ store.status(r) }}</span>
+      </div>
+      <p>{{ r.type }} {{ store.next(r) ? " · Arrival " + store.next(r) : "" }}</p>
+      @if (!store.cleaner) {
+        <p>{{ r.capacity }} guests · {{ r.rate | inr }} / night</p>
+      }
+      @if (r.dirty && store.role !== "Receptionist") {
+        <button spButton (click)="actions.ready(r)">Mark ready</button>
+      }
+      @if (store.status(r) === "Available") {
+        <button spButton (click)="actions.open('New reservation', undefined, r)">Reserve</button>
+      }
+    </section>
+  } @empty {
+    <p>{{ store.cleaner ? "No rooms waiting for cleaning." : "No matching rooms." }}</p>
+  }
+</div>

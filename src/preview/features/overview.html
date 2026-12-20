@@ -1,0 +1,98 @@
+<section class="hero line">
+  <div>
+    <small>Tuesday, 22 December 2026</small>
+    <h1>Good afternoon, {{ store.owner ? "Yash" : "Ketan" }}</h1>
+  </div>
+  <button spButton class="primary" (click)="actions.open('New reservation')">＋ New reservation</button>
+</section>
+<div class="metrics">
+  @for (m of metrics; track m[0]) {
+    <button spButton (click)="nav.go('' + m[2])">
+      <svg viewBox="0 0 24 24"><path [attr.d]="icons[m[2]]" /></svg><span>{{ m[0] }}</span
+      ><strong>{{ m[1] }}</strong> <em>{{ metricNotes[$index] }}</em>
+    </button>
+  }
+</div>
+<div class="columns">
+  <section class="panel">
+    <div class="line">
+      <h2>Today’s stays</h2>
+      <button spButton class="plain" (click)="nav.go('Reservations')">View all →</button>
+    </div>
+    <div class="tabs">
+      @for (t of ["Arrivals", "Departures", "In house"]; track t) {
+        <button
+          spButton
+          [attr.aria-pressed]="nav.tab === t"
+          [class.on]="nav.tab === t"
+          (click)="nav.tab = t"
+        >
+          {{ t }}
+        </button>
+      }
+    </div>
+    <sp-stays
+      [items]="
+        nav.tab === 'Arrivals'
+          ? store.arrivals
+          : nav.tab === 'Departures'
+            ? store.departures
+            : store.active
+      "
+    />
+  </section>
+  <section class="panel attention">
+    <div class="line">
+      <h2>Needs attention</h2>
+      <b>{{ store.tasks.length + (store.shortage ? 1 : 0) }}</b>
+    </div>
+    @if (store.shortage) {
+      <button spButton (click)="nav.go('Shift handover')">
+        <i class="warning"
+          ><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 9v4m0 3v.3" /></svg
+        ></i>
+        <div>
+          Cash {{ store.shortage > 0 ? "shortage" : "surplus"
+          }}<em>{{ money(store.shortage > 0 ? store.shortage : -store.shortage) }} · Last shift</em>
+        </div>
+        ›
+      </button>
+    }
+    @for (r of store.tasks; track r) {
+      <button spButton (click)="nav.go('Housekeeping')">
+        <i
+          ><svg viewBox="0 0 24 24"><path [attr.d]="icons['Housekeeping']" /></svg
+        ></i>
+        <div>
+          Room {{ r.number }} needs cleaning<em>{{
+            store.next(r) ? "Arrival at " + store.next(r) : "No upcoming arrival"
+          }}</em>
+        </div>
+        ›
+      </button>
+    }
+    @if (!store.tasks.length && !store.shortage) {
+      <p>All caught up.</p>
+    }
+    <button spButton class="link" (click)="nav.go('Shift handover')">Review handover →</button>
+  </section>
+</div>
+<sp-charts />
+<section class="panel inventory">
+  <div class="line">
+    <h2>Room status</h2>
+    <button spButton class="plain" (click)="nav.go('Rooms')">View rooms →</button>
+  </div>
+  <div class="tiles">
+    @for (r of store.data.rooms; track r) {
+      <button
+        spButton
+        [attr.data-state]="store.status(r)"
+        (click)="nav.go('Rooms', store.status(r))"
+        [hint]="store.status(r)"
+      >
+        {{ r.number }}<span>{{ store.shortStatus(store.status(r)) }}</span>
+      </button>
+    }
+  </div>
+</section>

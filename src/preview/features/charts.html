@@ -1,0 +1,36 @@
+<div class="charts">
+  <section class="panel">
+    <h2>Room mix</h2>
+    <div class="chart-content">
+      <p-chart
+        type="doughnut"
+        [options]="ring"
+        width="116px"
+        height="116px"
+        [data]="rooms()"
+        ariaLabel="Room status distribution"
+      />
+      <div class="keys">
+        @for (label of rooms().labels; track label) {
+          <div>
+            <span [style.background]="colors[$index]"></span>{{ label
+            }}<b>{{ rooms().datasets[0].data[$index] }}</b>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>In-house balances</h2>
+    <p-chart
+      type="bar"
+      [options]="bars"
+      height="100px"
+      [data]="payments()"
+      ariaLabel="Paid and outstanding amounts by occupied room"
+    />
+    <div class="totals">
+      Paid <b>{{ paid() | inr }}</b> · Due <b>{{ store.due | inr }}</b>
+    </div>
+  </section>
+</div>

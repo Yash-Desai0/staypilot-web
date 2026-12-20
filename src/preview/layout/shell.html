@@ -1,0 +1,161 @@
+<header>
+  <button
+    spButton
+    label="Menu"
+    icon="bars"
+    class="mobile"
+    (click)="nav.menu = !nav.menu"
+    [attr.aria-expanded]="nav.menu"
+  ></button>
+  <label class="hotel"
+    ><span class="pi pi-building"></span>
+    <select
+      aria-label="Hotel"
+      [(ngModel)]="store.site"
+      (ngModelChange)="changeContext()"
+      [disabled]="!store.owner"
+    >
+      @for (x of store.locations; track x) {
+        <option [ngValue]="$index">{{ x }}</option>
+      }
+    </select></label
+  >
+  <span class="preview">Demo</span><span class="grow"></span>
+  <button
+    spButton
+    icon="refresh"
+    label="Reset demo"
+    class="reset"
+    (click)="actions.open('Reset preview')"
+  ></button>
+  <button spButton icon="sliders-h" label="Preferences" (click)="settings.showModal()"></button>
+  <button
+    spButton
+    icon="user"
+    label="User profile"
+    class="profile"
+    (click)="profile.showModal()"
+  ></button>
+</header>
+<aside [class.show]="nav.menu">
+  <strong class="brand"><span class="pi pi-send"></span><span class="caption">StayPilot</span></strong>
+  @for (group of groups; track group.label) {
+    @if (!store.cleaner || group.items.includes("Housekeeping")) {
+      <button
+        spButton
+        class="module"
+        [icon]="group.icon"
+        [attr.aria-expanded]="
+          prefs.options().icons && !nav.menu ? flyout === group.label : expanded.has(group.label)
+        "
+        [name]="group.label"
+        [class.current]="group.items.includes(nav.page)"
+        (click)="toggle(group.label)"
+      >
+        <span class="caption">{{ group.label }}</span><span
+          class="caption pi"
+          [class.pi-angle-down]="expanded.has(group.label)"
+          [class.pi-angle-right]="!expanded.has(group.label)"
+        ></span>
+      </button>
+      @if (prefs.options().icons && !nav.menu ? flyout === group.label : expanded.has(group.label)) {
+        <div class="children">
+          @for (p of group.items; track p) {
+            @if (!store.cleaner || p === "Housekeeping") {
+              <button
+                spButton
+                [attr.aria-current]="nav.page === p ? 'page' : null"
+                [class.on]="nav.page === p"
+                (click)="visit(p)"
+              >
+                {{ p }}
+                @if (p === "Housekeeping" && store.tasks.length) {
+                  <b>{{ store.tasks.length }}</b>
+                }
+              </button>
+            }
+          }
+        </div>
+      }
+    }
+  }
+  <div class="grow"></div>
+  <button spButton class="mobile" icon="refresh" (click)="close(); actions.open('Reset preview')">
+    Reset demo
+  </button>
+  <button
+    spButton
+    class="rail-toggle"
+    [label]="prefs.options().icons ? 'Expand sidebar' : 'Collapse sidebar'"
+    [icon]="prefs.options().icons ? 'angle-double-right' : 'angle-double-left'"
+    (click)="prefs.toggle('icons'); flyout = ''"
+  ></button>
+</aside>
+@if (nav.menu || flyout) {
+  <button spButton class="shade" name="Close menu" (click)="close()"></button>
+}
+<main>
+  <div class="wrap">
+    @if (nav.page !== "Overview") {
+      <div class="line">
+        <div>
+          <small>{{ store.locations[store.site] }} · 22 Dec 2026</small>
+          <h1>{{ nav.page }}</h1>
+        </div>
+        @if (["Reservations", "Rooms"].includes(nav.page)) {
+          <button spButton class="primary" (click)="actions.open('New reservation')">
+            ＋ New reservation
+          </button>
+        }
+        @if (nav.page === "Shift handover") {
+          <button spButton class="primary" (click)="actions.open('Close shift')">Close shift</button>
+        }
+      </div>
+    }
+    @if (store.notice) {
+      <div class="notice" role="status">
+        {{ store.notice
+        }}<button
+          spButton
+          class="plain"
+          icon="times"
+          label="Dismiss"
+          (click)="store.notice = ''"
+        ></button>
+      </div>
+    }
+    <router-outlet />
+    <footer>Sample data · Refresh to reset stays</footer>
+  </div>
+</main>
+<dialog #settings aria-label="Preferences">
+  <div class="line">
+    <h2>Preferences</h2>
+    <button spButton label="Close" icon="times" (click)="settings.close()"></button>
+  </div>
+  @for (option of options; track option[0]) {
+    <label class="option"
+      >{{ option[1]
+      }}<input
+        type="checkbox"
+        [checked]="prefs.options()[option[0]]"
+        (change)="prefs.toggle(option[0]); flyout = ''"
+    /></label>
+  }
+  <p>Saved on this device. Cancellation and demo reset always require confirmation.</p>
+  <button spButton class="primary" (click)="settings.close()">Done</button>
+</dialog>
+<dialog #profile aria-label="User profile">
+  <div class="line">
+    <h2>{{ store.owner ? "Yash Desai" : store.cleaner ? "Nisha Shah" : "Ketan Mehta" }}</h2>
+    <button spButton label="Close" icon="times" (click)="profile.close()"></button>
+  </div>
+  <label
+    >Preview role<select [(ngModel)]="store.role" (ngModelChange)="changeContext()">
+      @for (x of store.roles; track x) {
+        <option>{{ x }}</option>
+      }
+    </select></label
+  >
+</dialog>
+<sp-action-dialog />

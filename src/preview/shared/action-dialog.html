@@ -1,0 +1,125 @@
+<dialog #modal aria-labelledby="dialog-title" (cancel)="a.dismiss()">
+  <form (submit)="$event.preventDefault(); a.submit()" ngNoForm>
+    <div class="line">
+      <h2 id="dialog-title">{{ a.action }}</h2>
+      <button spButton class="plain" type="button" aria-label="Close" (click)="a.dismiss()">×</button>
+    </div>
+    @if (a.selected; as s) {
+      <p>{{ s.name }} · Room {{ s.room.number }} · {{ s.due | inr }} due</p>
+    }
+    @if (a.action === "New reservation") {
+      <label>Guest name<input spInput required maxlength="80" [(ngModel)]="a.guest" /></label>
+      <div class="pair">
+        <label
+          >Arrival<input
+            spInput
+            required
+            type="date"
+            [min]="day"
+            [(ngModel)]="a.from"
+            (change)="a.room = undefined"
+        /></label>
+        <label
+          >Departure<input
+            spInput
+            required
+            type="date"
+            [min]="a.from"
+            [(ngModel)]="a.to"
+            (change)="a.room = undefined"
+        /></label>
+      </div>
+      <div class="pair">
+        <label
+          >Guests<input
+            spInput
+            type="number"
+            min="1"
+            max="4"
+            required
+            [(ngModel)]="a.guests"
+            (change)="a.room = undefined"
+        /></label>
+        <label>Arrival time<input spInput type="time" required [(ngModel)]="a.time" /></label>
+      </div>
+      <label
+        >Available rooms<select required [(ngModel)]="a.room">
+          <option [ngValue]="undefined">Select a room</option>
+          @for (r of a.available; track r) {
+            <option [ngValue]="r">
+              {{ r.number }} · {{ r.type }} · {{ r.rate | inr }} / night{{
+                a.from === day && store.status(r) === "Occupied"
+                  ? " · Awaiting checkout"
+                  : r.dirty
+                    ? " · Cleaning needed"
+                    : ""
+              }}
+            </option>
+          }
+        </select></label
+      >
+      <p>
+        {{
+          a.to <= a.from
+            ? "Departure must follow arrival"
+            : !a.available.length
+              ? "No matching rooms"
+              : a.room
+                ? "Total " + money(a.total)
+                : "Choose a room for the stay total"
+        }}
+      </p>
+    }
+    @if (a.action === "Record payment") {
+      <label
+        >Method<select [(ngModel)]="a.method">
+          <option>Cash</option>
+          <option>UPI</option>
+        </select></label
+      >
+    }
+    @if (["Close shift", "Record payment", "Owner recount"].includes(a.action)) {
+      @if (a.action === "Close shift") {
+        <p>
+          Expected {{ money(store.drawer) }}. This starts a new shift and replaces the previous
+          comparison in this preview.
+        </p>
+      }
+      <label
+        >{{ a.action === "Record payment" ? "Payment" : "Cash counted" }} (₹)<input
+          spInput
+          type="number"
+          required
+          min="0"
+          step="0.01"
+          [(ngModel)]="a.amount"
+      /></label>
+    }
+    @if (a.method === "UPI" || a.action === "Cancel reservation" || a.action === "Owner recount") {
+      <label
+        >{{ a.method === "UPI" ? "UPI reference" : "Reason"
+        }}<input spInput required maxlength="120" [(ngModel)]="a.reason"
+      /></label>
+    }
+    @if (a.action === "Reset preview") {
+      <p>Discard changes for both sample hotels?</p>
+    }
+    @if (a.error) {
+      <p role="alert">{{ a.error }}</p>
+    }
+    @if (a.action === "Mark ready") {
+      <p>Mark room {{ a.room?.number }} ready for check-in?</p>
+    }
+    @if (a.action === "Cancel reservation") {
+      <p>This releases the room and keeps the cancelled stay in history.</p>
+    }
+    <button
+      spButton
+      class="primary"
+      type="submit"
+      [class.danger]="a.action === 'Cancel reservation' || a.action === 'Reset preview'"
+    >
+      {{ a.action === "New reservation" ? "Confirm reservation" : "Confirm" }}
+    </button>
+  </form>
+</dialog>
