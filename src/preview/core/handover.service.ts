@@ -25,7 +25,11 @@ export class HandoverService {
     const seen = data.reviews.get(shift.number)!.seen;
     if (seen.has(item.id)) return;
     seen.set(item.id, 'Seen by ' + this.store.role + ' · ' + clock());
-    this.store.record('Acknowledged · Shift ' + shift.number + ' · ' + item.label);
+    this.store.record(
+      'Acknowledged · Shift ' + shift.number + ' · ' + item.label,
+      'Handover',
+      shift.number,
+    );
   }
   submit(
     ticket: ReturnType<HandoverService['ticket']>,
@@ -60,6 +64,8 @@ export class HandoverService {
       notes.recount = 'Owner · ' + clock() + ' · ' + money(value) + ' · ' + reason.trim();
       store.record(
         'Recount matched · Shift ' + shift.number + ' · ' + notes.recount + ' · Review carry-forward',
+        'Handover',
+        shift.number,
       );
     } else {
       const closed = freezeShift({
@@ -82,6 +88,8 @@ export class HandoverService {
           money(value) +
           ' · Expected ' +
           money(closed.expected),
+        'Handover',
+        closed.number,
       );
     }
     return '';

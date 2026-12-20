@@ -23,6 +23,7 @@ export class BillingService {
           ' received · ' +
           money(r.balance) +
           ' due',
+        'Payments',
       );
     }
     return result;

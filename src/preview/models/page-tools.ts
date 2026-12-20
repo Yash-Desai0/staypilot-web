@@ -1,3 +1,4 @@
+import { categories } from './activity';
 export interface FilterField {
   key: string;
   label: string;
@@ -49,7 +50,7 @@ export const pages: Record<string, PageTools> = {
   },
   Housekeeping: {
     icon: 'sparkles',
-    help: 'View cleaning tasks. Mark a room ready after it has been cleaned and inspected.',
+    help: 'Arrival alerts start 60 minutes before check-in. Mark ready after inspection. Filters apply to open tasks.',
     fields: [room, type, { key: 'arrival', label: 'Arrival today', options: ['Yes', 'No'] }],
   },
   Payments: {
@@ -67,9 +68,10 @@ export const pages: Record<string, PageTools> = {
   },
   Activity: {
     icon: 'history',
-    help: 'Search the current hotel’s activity history, newest first. Both filters must match.',
+    help: 'Search the current hotel’s activity history, newest first. Combine filters to narrow the timeline.',
     fields: [
       { key: 'search', label: 'Search events' },
+      { key: 'category', label: 'Event type', options: [...categories] },
       { key: 'role', label: 'Recorded by', options: ['Owner', 'Receptionist', 'Housekeeping'] },
     ],
   },

@@ -105,14 +105,15 @@ export class DeskActions {
   }
 
   ready(room: Room) {
+    const cycle = room.cycle,
+      actor = this.store.role;
     if (this.prefs.options().confirmReady)
       this.confirmation.confirm({
         header: 'Mark room ' + room.number + ' ready?',
         message:
           'Confirm that cleaning and inspection are complete. This removes the room from housekeeping tasks.',
         accept: () => {
-          if (this.store.data.rooms.includes(room) && room.dirty && this.store.role !== 'Receptionist')
-            this.store.clean(room);
+          if (room.cycle === cycle && actor === this.store.role) this.store.clean(room);
         },
       });
     else this.store.clean(room);

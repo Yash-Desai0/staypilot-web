@@ -1,8 +1,22 @@
 <section class="panel">
-  <h2>Latest activity</h2>
-  @for (line of events; track $index) {
-    <p>{{ line }}</p>
+  <div class="line">
+    <h2>Latest activity</h2>
+    <span class="badge">{{ events().length }} events</span>
+  </div>
+  <em>{{ store.locations[store.site] }} · Demo time IST · Newest first</em>
+  @for (e of shown(); track e.id) {
+    <article>
+      <span [class]="'pi pi-' + icons[e.category]" aria-hidden="true"></span>
+      <div>
+        <small>{{ e.category }} · Shift {{ e.shift }} · {{ e.actor }}</small>
+        <p>{{ e.message }}</p>
+      </div>
+      <time>{{ e.time }}</time>
+    </article>
   } @empty {
     <p>No matching events.</p>
+  }
+  @if (shown().length < events().length) {
+    <button spButton icon="angle-down" (click)="limit.set(limit() + 20)">Show more</button>
   }
 </section>

@@ -1,0 +1,64 @@
+@let b = board();
+<section class="panel summary">
+  <div>
+    <small>Shift {{ store.data.shift }} · Demo {{ now() }} IST</small>
+    <h2>Cleaning queue</h2>
+  </div>
+  <div>
+    Open<strong>{{ b.total }}</strong>
+  </div>
+  <div>
+    Urgent<strong>{{ b.urgent }}</strong>
+  </div>
+  <div>
+    {{ store.cleaner ? "My completions" : "Completed" }}<strong>{{ b.ready.length }}</strong>
+  </div>
+</section>
+<div class="line toolbar">
+  <div class="switcher">
+    <button spButton [attr.aria-pressed]="!urgentOnly()" (click)="urgentOnly.set(false)">
+      All tasks
+    </button>
+    <button spButton icon="clock" [attr.aria-pressed]="urgentOnly()" (click)="urgentOnly.set(true)">
+      Urgent
+    </button>
+  </div>
+  <small>{{ b.tasks.length }} shown</small>
+</div>
+<div class="cards">
+  @for (t of b.tasks; track t.room.number) {
+    <section class="panel task" [class.urgent]="t.urgent">
+      <div class="line">
+        <h2>Room {{ t.room.number }}</h2>
+        <span class="badge" [class.amber]="t.urgent">{{ t.label }}</span>
+      </div>
+      <em>{{ t.room.type }}</em>
+      <div class="line bottom">
+        <span
+          ><span class="pi pi-clock" aria-hidden="true"></span>
+          {{ t.arrival ? "Arrival " + t.arrival : "No arrival today" }}</span
+        >
+        @if (store.role !== "Receptionist") {
+          <button class="primary" spButton icon="check" (click)="actions.ready(t.room)">
+            Mark ready
+          </button>
+        }
+      </div>
+    </section>
+  } @empty {
+    <section class="panel">
+      {{ b.total ? "No matching tasks." : "All cleaning tasks complete." }}
+    </section>
+  }
+</div>
+<section class="panel history">
+  <h2>{{ store.cleaner ? "My confirmations" : "Readiness confirmations" }}</h2>
+  @for (e of b.ready; track e.id) {
+    <div class="line">
+      <strong>{{ e.message }}</strong
+      ><small>{{ e.actor }} · {{ e.time }}</small>
+    </div>
+  } @empty {
+    <p>No confirmations this shift.</p>
+  }
+</section>

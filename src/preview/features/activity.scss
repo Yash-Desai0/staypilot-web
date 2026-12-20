@@ -1,0 +1,48 @@
+em {
+  margin: 6px 0 14px;
+}
+article {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+}
+article .pi {
+  color: #175ab9;
+  background: #eaf2ff;
+  border-radius: 12px;
+  padding: 12px;
+}
+article .pi-sparkles {
+  color: #027664;
+  background: #d9f9ef;
+}
+p {
+  margin: 5px 0 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+time {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 540px) {
+  article {
+    gap: 8px;
+  }
+  article .pi {
+    padding: 7px;
+    font-size: 13px;
+  }
+  small,
+  time {
+    font-size: 12px;
+  }
+  p {
+    font-size: 14px;
+  }
+}

@@ -18,12 +18,8 @@ export class Rooms {
   private filters = inject(FiltersService);
   get rooms() {
     const f = this.filters.read(this.nav.page);
-    const tasks = this.nav.page === 'Housekeeping';
-    return (tasks ? this.store.tasks : this.store.data.rooms).filter(
-      (r) =>
-        this.filters.roomMatches(r, f) &&
-        (!f.status || this.store.status(r) === f.status) &&
-        (!f.arrival || Boolean(this.store.next(r)) === (f.arrival === 'Yes')),
+    return this.store.data.rooms.filter(
+      (r) => this.filters.roomMatches(r, f) && (!f.status || this.store.status(r) === f.status),
     );
   }
   readonly store = inject(HotelStore);

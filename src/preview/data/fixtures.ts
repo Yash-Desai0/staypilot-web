@@ -1,3 +1,4 @@
+import { entry } from '../models/activity';
 import { balance, cleaning, freezeShift } from '../utils/handover';
 import { review } from '../models/handover';
 import { initialReceipts } from '../utils/billing';
@@ -75,8 +76,15 @@ export function seed(site: number) {
 
     shift: 2,
     log: [
-      'Cash received · ' + names[4] + ' · ' + money(rooms[4].rate),
-      'Morning shift closed · ₹200 short',
+      entry(
+        2,
+        'Receptionist',
+        '09:15',
+        'Payments',
+        2,
+        'Cash received · ' + names[4] + ' · ' + money(rooms[4].rate),
+      ),
+      entry(1, 'Receptionist', '08:00', 'Handover', 1, 'Morning shift closed · ₹200 short'),
     ],
     receipts: initialReceipts(site, stays, day),
   };

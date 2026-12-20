@@ -1,3 +1,4 @@
+import { entry, Category } from '../models/activity';
 import { cleaning, clock } from '../utils/handover';
 import { Injectable, signal } from '@angular/core';
 import { day, locations, roles, seed } from '../data/fixtures';
@@ -61,10 +62,12 @@ export class HotelStore {
     return this.arrivals.find((s) => s.room === r)?.time;
   }
 
-  record(message: string) {
+  record(message: string, category: Category = 'Front desk', shift = this.data.shift, room?: number) {
     this.revision.update((n) => n + 1);
     this.notice = message;
-    this.data.log.unshift(message + ' · ' + this.role);
+    this.data.log.unshift(
+      entry(this.data.log.length + 1, this.role, clock(), category, shift, message, room),
+    );
   }
   setDirty(r: Room, dirty: boolean) {
     if (r.dirty && !dirty) {
@@ -74,8 +77,15 @@ export class HotelStore {
     r.dirty = dirty;
   }
   clean(r: Room) {
+    if (
+      !['Owner', 'Housekeeping'].includes(this.role) ||
+      !this.data.rooms.includes(r) ||
+      !r.dirty ||
+      this.status(r) !== 'Needs cleaning'
+    )
+      return;
     this.setDirty(r, false);
-    this.record('Room ' + r.number + ' marked ready');
+    this.record('Room ' + r.number + ' marked ready', 'Housekeeping', this.data.shift, r.number);
   }
 
   reset() {

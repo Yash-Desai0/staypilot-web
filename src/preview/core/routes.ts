@@ -2,7 +2,10 @@ import { Routes } from '@angular/router';
 import { deskAccess } from './access.guard';
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'overview' },
-  { path: 'housekeeping', loadComponent: () => import('../features/rooms').then((m) => m.Rooms) },
+  {
+    path: 'housekeeping',
+    loadComponent: () => import('../features/housekeeping').then((m) => m.Housekeeping),
+  },
   {
     path: '',
     canActivateChild: [deskAccess],
