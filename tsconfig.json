@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "experimentalDecorators": true,
+    "module": "preserve",
+    "target": "ES2022",
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "types": []
+  },
+  "angularCompilerOptions": {
+    "strictTemplates": true
+  }
+}

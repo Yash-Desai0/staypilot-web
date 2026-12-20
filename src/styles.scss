@@ -1,0 +1,13 @@
+@use '@angular/material' as mat;
+html { @include mat.theme((color: mat.$cyan-palette, typography: system-ui)); }
+body { margin: 0; background: #edf4f3; color: #102e42; font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 660px; padding: 10vh 20px; margin: auto; }
+header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+strong { font-size: 26px; letter-spacing: -1px; }
+span, footer { color: #466071; font-size: 14px; }
+section { margin: 24px 0; padding: clamp(20px,6vw,52px); background: white; border-radius: 22px; }
+small { font-weight: 700; letter-spacing: .14em; color: #006c61; }
+h1 { font-size: clamp(24px,5vw,38px); line-height: 1.2; letter-spacing: -.04em; margin-bottom: 8px; }
+p { margin: 0 0 28px; }
+.offline h1 { color: #993714; }
+footer { text-align: center; }

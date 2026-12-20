@@ -1,0 +1,15 @@
+<main>
+  <header><strong>StayPilot</strong><span>Hotel operations</span></header>
+  <section>
+    <small>01 &nbsp; / &nbsp; SYSTEM CHECK</small>
+    <div role="status" [class]="status()">
+      @switch (status()) {
+        @case ('checking') { <h1>Checking connection…</h1><p>Contacting the hotel service.</p> }
+        @case ('ready') { <h1>System connected</h1><p>The hotel service can read the PostgreSQL database.</p> }
+        @case ('offline') { <h1>Connection unavailable</h1><p>Check that the service and database are running, then retry.</p> }
+      }
+    </div>
+    <button mat-flat-button (click)="check()" [disabled]="status() === 'checking'">Check again</button>
+  </section>
+  <footer>Foundation build &nbsp; · &nbsp; SP-02</footer>
+</main>
