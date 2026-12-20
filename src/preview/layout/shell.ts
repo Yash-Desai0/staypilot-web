@@ -1,3 +1,4 @@
+import { DemoGuide } from '../features/demo-guide';
 import { ToastHost } from '../../feedback/toast-host';
 import { ToastService } from '../../feedback/toast.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -22,7 +23,16 @@ import { ActionDialog } from '../shared/action-dialog';
 import { Button } from '../shared/button';
 @Component({
   selector: 'app-root',
-  imports: [ToastHost, PageHeader, Confirmations, RouterOutlet, FormsModule, ActionDialog, Button],
+  imports: [
+    DemoGuide,
+    ToastHost,
+    PageHeader,
+    Confirmations,
+    RouterOutlet,
+    FormsModule,
+    ActionDialog,
+    Button,
+  ],
   templateUrl: './shell.html',
   host: { '[class.compact]': 'prefs.options().compact', '[class.narrow]': 'prefs.options().icons' },
 })

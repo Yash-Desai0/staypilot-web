@@ -58,7 +58,11 @@
         <div>
           <strong [spClamp]="row.item.label" [lines]="2"></strong>
           <div class="progress" [class.done]="row.closed">{{ row.item.before }} → {{ row.now }}</div>
-          @if (row.proof) {
+          @if (row.receipt; as payment) {
+            <button spButton class="link" (click)="receipt.open(payment)">
+              Receipt {{ payment.id }}
+            </button>
+          } @else if (row.proof) {
             <em>{{ row.proof }}</em>
           }
         </div>
@@ -89,3 +93,5 @@
     }
   </section>
 </div>
+
+<sp-receipt #receipt />

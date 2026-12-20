@@ -1,3 +1,4 @@
+import { demoHotel } from '../data/demo';
 import { Subject } from 'rxjs';
 import { entry, Category } from '../models/activity';
 import { cleaning, clock } from '../utils/handover';
@@ -10,7 +11,12 @@ export class HotelStore {
   readonly roles = roles;
   readonly locations = locations;
   readonly notifications = new Subject<string>();
-  sites = [seed(0), seed(1)];
+  readonly demo = new URLSearchParams(window.location.search).get('demo') === '204';
+  private initialSites() {
+    const create = this.demo ? demoHotel : seed;
+    return [create(0), create(1)];
+  }
+  sites = this.initialSites();
   site = 0;
   role = roles[0];
 
@@ -98,7 +104,7 @@ export class HotelStore {
   }
 
   reset() {
-    this.sites = [seed(0), seed(1)];
+    this.sites = this.initialSites();
     this.revision.update((n) => n + 1);
   }
 }

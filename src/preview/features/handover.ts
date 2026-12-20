@@ -1,3 +1,4 @@
+import { ReceiptDialog } from './receipt';
 import { Clamp } from '../../shared/clamp';
 import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { FiltersService } from '../core/filters.service';
@@ -10,7 +11,7 @@ import { difference, tasks } from '../utils/handover';
 import { ClosedShift, ShiftItem } from '../models/handover';
 @Component({
   selector: 'sp-handover',
-  imports: [Clamp, Button, MoneyPipe],
+  imports: [ReceiptDialog, Clamp, Button, MoneyPipe],
   templateUrl: './handover.html',
   styleUrl: './handover.scss',
 })
@@ -36,7 +37,7 @@ export class Handover {
     const f = this.filters.read('Shift handover');
     const match = (row: ShiftItem) => !f.item || f.item === row.type;
     const payments = new Map(
-      data.receipts.filter((r) => !r.balance).map((r) => ['stay-' + r.stay.id, r.id]),
+      data.receipts.filter((r) => !r.balance).map((r) => ['stay-' + r.stay.id, r]),
     );
     const items = shift.items.map((item) => {
       const now = live.get(item.id);
@@ -47,7 +48,8 @@ export class Handover {
         item,
         now: now?.before ?? result,
         closed: !now && (result === 'Settled' || result === 'Ready'),
-        proof: now ? '' : (payments.get(item.id) ?? resolution?.proof),
+        receipt: now ? undefined : payments.get(item.id),
+        proof: now ? undefined : resolution?.proof,
         seen: review.seen.get(item.id),
       };
     });

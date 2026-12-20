@@ -741,7 +741,8 @@ dialog::backdrop,
     margin: 0;
     padding: 0;
   }
-  body:has(sp-receipt dialog[open]) .wrap > :not(router-outlet, sp-payments),
+  body:has(sp-receipt dialog[open]) .wrap > :not(router-outlet, sp-payments, sp-handover),
+  body:has(sp-receipt dialog[open]) sp-handover > :not(sp-receipt),
   body:has(sp-receipt dialog[open]) sp-payments > :not(sp-receipt) {
     display: none;
   }

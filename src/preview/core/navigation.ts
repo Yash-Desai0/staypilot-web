@@ -29,7 +29,9 @@ export class Navigation {
       this.tab = name;
       name = 'Overview';
     }
-    void this.router.navigateByUrl('/' + slug(this.store.cleaner ? 'Housekeeping' : name));
+    void this.router.navigateByUrl(
+      '/' + slug(this.store.cleaner ? 'Housekeeping' : name) + (this.store.demo ? '?demo=204' : ''),
+    );
     window.scrollTo(0, 0);
   }
 }

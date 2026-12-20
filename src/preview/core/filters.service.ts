@@ -19,10 +19,11 @@ function load(): Saved {
 @Injectable({ providedIn: 'root' })
 export class FiltersService {
   private hotel = inject(HotelStore);
-  private state = new BehaviorSubject<Saved>(load());
+  private state = new BehaviorSubject<Saved>(this.hotel.demo ? {} : load());
   private saved = toSignal(this.state, { requireSync: true });
   readonly calendar = signal(false);
   constructor() {
+    if (this.hotel.demo) return;
     this.state.pipe(skip(1), takeUntilDestroyed()).subscribe((value) => {
       try {
         sessionStorage.setItem(storageKey, JSON.stringify(value));

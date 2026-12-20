@@ -1,0 +1,16 @@
+@let item = guide();
+<section aria-label="Room 204 walkthrough">
+  <div>
+    <strong>Room 204 · Guided demo</strong>
+    <div aria-live="polite">{{ item.description }}</div>
+  </div>
+  @if (
+    item.page &&
+    item.page !== nav.page &&
+    !(item.page === "Arrivals" && nav.page === "Overview" && nav.tab === "Arrivals")
+  ) {
+    <button spButton [name]="'Go to ' + item.page" icon="arrow-right" (click)="nav.go(item.page)">
+      {{ item.page }}
+    </button>
+  }
+</section>
