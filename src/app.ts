@@ -4,15 +4,15 @@ import { Component, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { MatButtonModule } from '@angular/material/button';
 import { firstValueFrom } from 'rxjs';
+import { Desk } from './reservations/desk';
 
 type Hotel = { id: string; name: string; role: 'OWNER' | 'RECEPTIONIST' | 'HOUSEKEEPING' };
 type Profile = { name: string; hotels: Hotel[]; selected: string | null };
-type Room = { id: string; number: string; label: string };
 const api = '/api/v1';
 
 @Component({
   selector: 'app-root',
-  imports: [MatButtonModule, ToastHost],
+  imports: [MatButtonModule, Desk, ToastHost],
   templateUrl: './app.html',
 })
 export class App {
@@ -20,7 +20,7 @@ export class App {
   private readonly http = inject(HttpClient);
   readonly profile = signal<Profile | null>(null);
   readonly hotel = signal<Hotel | null>(null);
-  readonly rooms = signal<Room[]>([]);
+  readonly writing = signal(false);
   readonly busy = signal(true);
   readonly retryNeeded = signal(false);
   readonly visible = signal(false);
@@ -40,7 +40,7 @@ export class App {
   private clear() {
     this.generation++;
     this.profile.set(null);
-    this.rooms.set([]);
+    this.writing.set(false);
     this.hotel.set(null);
     this.visible.set(false);
   }
@@ -88,7 +88,6 @@ export class App {
   async open(hotel: Hotel, remember = false) {
     if (this.hotel() && this.hotel()?.id !== hotel.id) this.toast.clear();
     const current = ++this.generation;
-    this.rooms.set([]);
     this.hotel.set(hotel);
     this.retryNeeded.set(false);
     this.busy.set(true);
@@ -98,12 +97,6 @@ export class App {
         await firstValueFrom(
           this.http.post(base + '/select', {}, { headers: await this.headers(), timeout: 6000 }),
         );
-      }
-      if (hotel.role !== 'HOUSEKEEPING') {
-        const rooms = await firstValueFrom(
-          this.http.get<Room[]>(base + '/directory', { timeout: 6000 }),
-        );
-        if (current === this.generation) this.rooms.set(rooms);
       }
     } catch (e) {
       if (current !== this.generation) return;
@@ -121,7 +114,6 @@ export class App {
     this.toast.clear();
     this.busy.set(true);
     this.retryNeeded.set(false);
-    this.rooms.set([]);
     try {
       await firstValueFrom(
         this.http.delete(api + '/session', { headers: await this.headers(), timeout: 6000 }),

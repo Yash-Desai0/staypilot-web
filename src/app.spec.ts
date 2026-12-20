@@ -35,19 +35,37 @@ it('does not load the room directory for housekeeping', async () => {
   expect(fixture.nativeElement.textContent).not.toContain('Room directory');
 });
 
-it('discards a late response from the previously selected property', async () => {
+it('ignores a late failed hotel selection after switching property', async () => {
   const { fixture, http, me } = setup();
-  const a = { id: 'a', name: 'Central', role: 'OWNER' } as const;
-  const b = { id: 'b', name: 'Riverside', role: 'OWNER' } as const;
+  const a = { id: 'a', name: 'Central', role: 'HOUSEKEEPING' } as const;
+  const b = { id: 'b', name: 'Riverside', role: 'HOUSEKEEPING' } as const;
   me.flush({ name: 'Asha', hotels: [a, b] });
-  await Promise.resolve();
-  const late = http.expectOne('/api/v1/hotels/a/directory');
-  const switched = fixture.componentInstance.open(b);
-  http.expectOne('/api/v1/hotels/b/directory').flush([{ id: '2', number: '204', label: 'Twin' }]);
-  await switched;
-  late.flush([{ id: '1', number: '204', label: 'King' }]);
   await fixture.whenStable();
-  expect(fixture.componentInstance.rooms()[0].label).toBe('Twin');
+  const app = fixture.componentInstance;
+  const first = app.open(a, true);
+  http.expectOne('/api/v1/csrf').flush({ token: 'synthetic' });
+  await Promise.resolve();
+  await Promise.resolve();
+  const late = http.expectOne('/api/v1/hotels/a/select');
+  await app.open(b);
+  late.flush(null, { status: 401, statusText: 'Unauthorized' });
+  await first;
+  expect(app.hotel()?.id).toBe('b');
+  expect(app.retryNeeded()).toBe(false);
+  expect(app.busy()).toBe(false);
+});
+it('reports a failed desk load once through the shared toast', async () => {
+  const { fixture, http, me } = setup();
+  me.flush({ name: 'Asha', hotels: [{ id: 'a', name: 'Central', role: 'OWNER' }] });
+  await fixture.whenStable();
+  fixture.detectChanges();
+  const rooms = http.expectOne(req => req.url.endsWith('/rooms'));
+  http.expectOne(req => req.url.endsWith('/stays')).flush([]);
+  rooms.flush({ detail: 'Rooms unavailable' }, { status: 503, statusText: 'Unavailable' });
+  await fixture.whenStable();
+  fixture.detectChanges();
+  expect(fixture.nativeElement.textContent.match(/Rooms unavailable/g)).toHaveLength(1);
+  expect(fixture.nativeElement.querySelector('sp-toast-host [role=alert]')).toBeTruthy();
 });
 
 it('shows only one server error for failed login and keeps anonymous startup quiet', async () => {
