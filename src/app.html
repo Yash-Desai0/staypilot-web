@@ -1,15 +1,71 @@
 <main>
-  <header><strong>StayPilot</strong><span>Hotel operations</span></header>
-  <section>
-    <small>01 &nbsp; / &nbsp; SYSTEM CHECK</small>
-    <div role="status" [class]="status()">
-      @switch (status()) {
-        @case ('checking') { <h1>Checking connection…</h1><p>Contacting the hotel service.</p> }
-        @case ('ready') { <h1>System connected</h1><p>The hotel service can read the PostgreSQL database.</p> }
-        @case ('offline') { <h1>Connection unavailable</h1><p>Check that the service and database are running, then retry.</p> }
-      }
+  <header>
+    <div class="brand"><span aria-hidden="true">S</span>StayPilot</div>
+    @if (profile(); as user) {
+      <div class="account">{{user.name}} <button mat-stroked-button [disabled]="busy()" (click)="logout()">Sign out</button></div>
+    } @else { <small>Hotel operations</small> }
+  </header>
+  @if (!profile()) {
+    <div class="panel">
+      <aside>
+        <small>Staff access</small>
+        <h1>Every shift<br>starts here.</h1>
+        <svg viewBox="0 0 400 250" aria-hidden="true">
+          <circle cx="307" cy="71" r="54" fill="#f8bf72"/>
+          <path fill="#31666c" d="M0 155Q100 89 215 160T400 109V250H0Z"/>
+          <path fill="#79b8aa" d="M0 250V178L110 130V250M400 250V176L286 141V250"/>
+          <path fill="#f3e9d0" d="M96 250V63H229V250M229 250V98H300V250"/>
+          <path fill="#c8b995" d="M229 63L264 83V98H229M300 98L330 121V250H300"/>
+          <path stroke="#163f46" stroke-width="6" d="M85 61H235M228 97H306M84 204H312"/>
+          @for (x of [112,143,174,205,242,274]; track x) {
+            @for (y of [116,148,180]; track y) {
+              <rect [attr.x]="x" [attr.y]="y" width="13" height="16" rx="2" fill="#225058"/>
+            }
+          }
+          <path fill="#18424a" d="M170 250V215H224V250M111 79H144V96H111M154 79H187V96H154M198 79H215V96H198"/>
+          <path stroke="#f5c170" stroke-width="4" d="M197 216V250"/>
+        </svg>
+      </aside>
+      <form (submit)="login($event, user.value, pass)">
+        <h2>Sign in</h2>
+        <p>Use your hotel staff account.</p>
+        <label for="user">Username</label>
+        <input id="user" #user autocomplete="username" required maxlength="64" pattern=".*\S.*">
+        <label for="pass">Password</label>
+        <div class="password">
+          <input id="pass" #pass autocomplete="current-password" [type]="visible() ? 'text' : 'password'" required>
+          <button type="button" (click)="visible.set(!visible())">{{visible() ? 'Hide' : 'Show'}}</button>
+        </div>
+        @if (error()) { <p role="alert">{{error()}}</p> }
+        <button class="primary" mat-flat-button [disabled]="busy()">{{busy() ? 'Connecting…' : 'Sign in'}}</button>
+      </form>
     </div>
-    <button mat-flat-button (click)="check()" [disabled]="status() === 'checking'">Check again</button>
-  </section>
-  <footer>Foundation build &nbsp; · &nbsp; SP-02</footer>
+  } @else if (profile(); as user) {
+    <section>
+      <small>Assigned properties</small>
+      <nav aria-label="Choose hotel">
+        @for (h of user.hotels; track h.id) {
+          <button [disabled]="busy()" [attr.aria-pressed]="hotel()?.id === h.id" (click)="open(h,true)">{{h.name}}</button>
+        }
+      </nav>
+      @if (error()) { <p role="alert">{{error()}} <button mat-button (click)="restore()">Refresh</button></p> }
+      @if (hotel(); as h) {
+        <article aria-live="polite">
+          <small>{{h.role}}</small>
+          <h1>{{h.name}}</h1>
+          @if (busy()) { <p>Loading workspace…</p> }
+          @else if (!error()) {
+            @if (h.role === 'HOUSEKEEPING') {
+              <h2>Cleaning tasks</h2><p>Task assignment is coming in SP-07.</p>
+            } @else {
+              <h2>Room directory</h2>
+              @for (room of rooms(); track room.id) {
+                <div class="room"><strong>Room {{room.number}}</strong>{{room.label}}</div>
+              } @empty { <p>No rooms configured.</p> }
+            }
+          }
+        </article>
+      }
+    </section>
+  }
 </main>
