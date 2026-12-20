@@ -64,7 +64,7 @@ test('owner can review the desk, reserve and cancel at phone width', async ({pag
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
-test('desk rejects fractional guests, foreign rooms and staff room edits', async ({request}) => {
+test('desk rejects fractional guests, unknown rooms and staff room edits', async ({request}) => {
   const reserve = await desk(request, 'ketan');
   const [room] = await (await request.get(hotel + '/directory')).json();
   const data = {roomId:room.id, guestName:'Mohan Das', guests:1.5, arrival:'2031-05-01',
@@ -81,4 +81,22 @@ test('desk rejects fractional guests, foreign rooms and staff room edits', async
     headers:{'X-CSRF-TOKEN':token}, data:{version:0,capacity:1,ratePaise:150000,readiness:'READY'}
   });
   expect(update.status()).toBe(403);
+});
+
+test('owner can update the rate but a stale editor cannot overwrite it', async ({request}) => {
+  await desk(request, 'owner');
+  const route = hotel + '/rooms';
+  const url = route + '?arrival=2030-01-10&departure=2030-01-11&guests=1';
+  const room = (await (await request.get(url)).json()).find((r: {number:string}) => r.number === '206');
+  const {token} = await (await request.get('/api/v1/csrf')).json();
+  const edit = (version: number, ratePaise: number) => request.put(route + '/' + room.id, {
+    headers:{'X-CSRF-TOKEN':token}, data:{version, capacity:room.capacity, ratePaise, readiness:room.readiness}
+  });
+  expect((await edit(room.version,-1)).status()).toBe(422);
+  expect((await edit(room.version,room.ratePaise + 50)).status()).toBe(204);
+  try {
+    expect((await edit(room.version,room.ratePaise)).status()).toBe(409);
+  } finally {
+    expect((await edit(room.version + 1,room.ratePaise)).status()).toBe(204);
+  }
 });

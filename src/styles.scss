@@ -14,7 +14,7 @@ aside { background:#113f46; color:white; padding:48px 0 0; display:flex; flex-di
 aside small, aside h1 { margin-left:10%; }
 aside small { color:#96dfc7; }
 svg { width:100%; margin-top:auto; }
-form, article { padding:clamp(28px,6vw,72px); }
+.panel form { padding:clamp(28px,6vw,72px); }
 h1,h2 { line-height:1.08; letter-spacing:-.04em; margin:16px 0; }
 h1 { font-size:clamp(34px,5vw,56px); }
 h2 { font-size:30px; }
@@ -28,10 +28,12 @@ input:focus-visible, button:focus-visible { outline:3px solid #008579; outline-o
 button { cursor:pointer; font-weight:600; }
 button.primary { width:100%; margin-top:28px; height:50px; background:#00695e; color:white; border-radius:10px; }
 [role=alert] { color:#963522; }
-section { margin-top:40px; }
+section { margin-top:12px; }
 nav { margin:14px 0 30px; }
 nav button { padding:13px 18px; border:1px solid #acbfbd; border-radius:24px; color:#13434a; background:white; }
 nav [aria-pressed=true] { color:white; background:#13434a; }
+article { padding: clamp(16px, 3vw, 36px); }
+article h1 { font-size: clamp(26px, 4vw, 38px); }
 article small { color:#00695e; }
 article h2 { font-size:22px; margin-top:36px; }
 .room { padding:18px; border-radius:12px; background:#eaf5ef; }

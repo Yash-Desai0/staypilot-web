@@ -1,0 +1,80 @@
+<form class="filters" ngNativeValidate (ngSubmit)="message.set('');refresh()">
+  <label>Arrival<input type="date" name="arrival" required [(ngModel)]="search.arrival" [disabled]="busy() || !!panel"></label>
+  <label>Departure<input type="date" name="departure" required [(ngModel)]="search.departure" [min]="search.arrival" [disabled]="busy() || !!panel"></label>
+  <label>Guests<input type="number" name="guests" min="1" max="20" required [(ngModel)]="search.guests" [disabled]="busy() || !!panel"></label>
+  <button [disabled]="busy() || !!panel || search.departure <= search.arrival">{{changed ? 'Find rooms' : 'Refresh'}}</button>
+</form>
+@if (search.departure <= search.arrival) { <p role="alert">Departure must be after arrival.</p> }
+@if (changed) { <p>Apply your dates and guest count to update the rooms below.</p> }
+@if (stale()) { <p role="alert">Data may be out of date. Close any open form and refresh before continuing.</p> }
+@if (error()) { <p role="alert">{{error()}}</p> }
+@if (message()) { <p class="notice" role="status">{{message()}}</p> }
+@if (panel) {
+  <form class="editor" ngNativeValidate (ngSubmit)="submit()">
+    @if (selectedRoom; as room) {
+      @if (panel === 'reserve') {
+        <h2>Reserve room {{room.number}}</h2>
+        <p>{{applied.arrival}} → {{applied.departure}} · {{nights}} night(s) · {{applied.guests}} guest(s)</p>
+        <label>Guest name<input name="guest" required pattern=".*\S.*" maxlength="80" [(ngModel)]="guest" autocomplete="off"></label>
+        <label>Arrival time (IST)<input type="time" name="time" required [(ngModel)]="time"></label>
+        <p>Stay total <strong>{{room.ratePaise * nights / 100 | currency:'INR'}}</strong></p>
+      } @else {
+        <h2>Edit room {{room.number}}</h2>
+        <label>Capacity<input name="capacity" type="number" required min="1" max="20" [(ngModel)]="capacity"></label>
+        <label>Nightly rate (₹)<input name="rate" type="number" required min="0.01" max="1000000" step="0.01" [(ngModel)]="rate"></label>
+        <label>Readiness<select name="readiness" [(ngModel)]="readiness">
+          <option value="READY">Ready</option><option value="DIRTY">Needs cleaning</option><option value="MAINTENANCE">Maintenance</option>
+        </select></label>
+        <p>Rate changes apply to new reservations only.</p>
+      }
+    }
+    @if (selectedStay; as stay) {
+      <h2>{{panel === 'cancel' ? 'Cancel reservation' : 'Check in guest'}}</h2>
+      <p>{{stay.guestName}} · Room {{numbers().get(stay.roomId)}} · {{stay.arrival}} → {{stay.departure}}</p>
+      @if (panel === 'cancel') {
+        <label>Cancellation reason<input name="reason" required pattern=".*\S.*" maxlength="200" [(ngModel)]="reason"></label>
+      }
+    }
+    <div class="actions">
+      <button type="button" class="quiet" [disabled]="busy()" (click)="reset()">Back</button>
+      <button [disabled]="busy() || stale()">{{ panel === 'reserve' ? 'Confirm reservation' : panel === 'edit' ? 'Save room' : panel === 'cancel' ? 'Confirm cancellation' : 'Confirm check-in' }}</button>
+    </div>
+  </form>
+} @else {
+  <div class="heading">
+    <h2>Room directory</h2>
+    <span>{{busy() ? 'Checking…' : available() + ' of ' + rooms().length + ' available'}}</span>
+  </div>
+  <div class="cards">
+    @for (room of rooms(); track room.id) {
+      <div class="card">
+        <div class="row"><strong>Room {{room.number}}</strong>
+          <span class="badge" [class.blocked]="!room.available">{{room.available ? 'Available' : room.readiness === 'MAINTENANCE' ? 'Maintenance' : room.capacity < applied.guests ? 'Too small' : 'Booked'}}</span>
+        </div>
+        <div>{{room.label}}</div>
+        <p>Sleeps {{room.capacity}} · {{room.occupied ? 'Occupied now' : room.readiness === 'DIRTY' ? 'Needs cleaning' : room.readiness === 'READY' ? 'Ready' : 'Out of service'}}</p>
+        <strong>{{room.ratePaise / 100 | currency:'INR'}}</strong> / night
+        <div class="actions">
+          <button [disabled]="busy() || changed || stale() || !room.available || applied.arrival < today" (click)="choose(room,'reserve')">Reserve</button>
+          @if (owner()) { <button class="quiet" [disabled]="busy() || changed || stale()" (click)="choose(room,'edit')">Edit</button> }
+        </div>
+      </div>
+    }
+  </div>
+  <div class="heading"><h2>Reservations</h2><span>{{applied.arrival}} · including departures</span></div>
+  @for (stay of stays(); track stay.id) {
+    <div class="stay">
+      <div><strong>{{stay.guestName}} · Room {{numbers().get(stay.roomId)}}</strong>
+        <p>{{stay.arrival}} → {{stay.departure}} · {{stay.arrivalTime.slice(0,5)}} IST · {{stay.guests}} guest(s)</p>
+        {{stay.status.replace('_',' ')}} · {{stay.totalPaise / 100 | currency:'INR'}}
+      </div>
+      @if (stay.status === 'CONFIRMED') {
+        <div class="actions">
+          @if (stay.arrival === today) { <button [disabled]="busy() || changed || stale()" (click)="selectStay(stay,'check-in')">Check in</button> }
+          <button class="quiet" [disabled]="busy() || changed || stale()" (click)="selectStay(stay,'cancel')">Cancel</button>
+        </div>
+      }
+    </div>
+  } @empty { @if (!busy()) { <p>No stays for this date.</p> } }
+  @if (updated) { <p>Last refreshed {{updated}} IST</p> }
+}

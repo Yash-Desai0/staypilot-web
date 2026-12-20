@@ -2,7 +2,7 @@
   <header>
     <div class="brand"><span aria-hidden="true">S</span>StayPilot</div>
     @if (profile(); as user) {
-      <div class="account">{{user.name}} <button mat-stroked-button [disabled]="busy()" (click)="logout()">Sign out</button></div>
+      <div class="account">{{user.name}} <button mat-stroked-button [disabled]="busy() || writing()" (click)="logout()">Sign out</button></div>
     } @else { <small>Hotel operations</small> }
   </header>
   @if (!profile()) {
@@ -45,7 +45,7 @@
       <small>Assigned properties</small>
       <nav aria-label="Choose hotel">
         @for (h of user.hotels; track h.id) {
-          <button [disabled]="busy()" [attr.aria-pressed]="hotel()?.id === h.id" (click)="open(h,true)">{{h.name}}</button>
+          <button [disabled]="busy() || writing()" [attr.aria-pressed]="hotel()?.id === h.id" (click)="open(h,true)">{{h.name}}</button>
         }
       </nav>
       @if (error()) { <p role="alert">{{error()}} <button mat-button (click)="restore()">Refresh</button></p> }
@@ -58,10 +58,10 @@
             @if (h.role === 'HOUSEKEEPING') {
               <h2>Cleaning tasks</h2><p>Task assignment is coming in SP-07.</p>
             } @else {
-              <h2>Room directory</h2>
-              @for (room of rooms(); track room.id) {
-                <div class="room"><strong>Room {{room.number}}</strong>{{room.label}}</div>
-              } @empty { <p>No rooms configured.</p> }
+              @for (property of [h]; track property.id) {
+                <app-desk [hotel]="property.id" [owner]="property.role === 'OWNER'"
+                  (writing)="writing.set($event)" (expired)="restore()" />
+              }
             }
           }
         </article>
