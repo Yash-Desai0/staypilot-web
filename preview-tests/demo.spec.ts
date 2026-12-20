@@ -1,0 +1,86 @@
+import { test, expect } from '@playwright/test';
+for (const width of [360, 1366]) {
+  test('room 204 end to end at ' + width, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('request', (request) => {
+      if (request.url().includes('/api/')) errors.push(request.url());
+    });
+    await page.setViewportSize({ width, height: 850 });
+    const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
+    const guide = page.locator('sp-demo-guide');
+    const dialog = page.getByRole('dialog');
+    const step = (name: string) => click('Go to ' + name);
+    const profile = async (role: string) => {
+      await click('User profile');
+      await page.getByLabel('Preview role').selectOption(role);
+    };
+    const capture = async (name: string) => {
+      const dismiss = page.getByRole('button', { name: 'Dismiss notification' });
+      if (await dismiss.isVisible()) await dismiss.click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      if (process.env.CAPTURE_PREVIEW)
+        await page.screenshot({ path: '../.tools/sp21-' + name + '-' + width + '.png', fullPage: true });
+    };
+    await page.goto('/overview?demo=204');
+    await expect(guide).toContainText('₹3,200');
+    await step('Payments');
+    await click('Record payment');
+    await dialog.getByLabel('Payment (₹)').fill('2000');
+    await click('Confirm');
+    await expect(page.locator('.due')).toContainText('₹1,200');
+    await step('Shift handover');
+    await click('Close shift');
+    await dialog.getByLabel('Cash counted').fill('1950');
+    await expect(dialog).toContainText('₹50 short');
+    await click('Confirm');
+    await step('Payments');
+    await click('Record payment');
+    await click('UPI');
+    await dialog.getByLabel('UPI reference').fill('DEMO204');
+    await click('Confirm');
+    await expect(page.locator('.due')).toContainText('₹0');
+    await step('Shift handover');
+    const comparison = page.locator('sp-handover');
+    await expect(comparison).toContainText('₹1,200 → Settled');
+    await expect(comparison).toContainText('₹50 short');
+    await expect(page.locator('.drawer.panel')).toContainText('₹1,950');
+    await click('Receipt SP-1-0002');
+    await expect(dialog).toContainText('DEMO204');
+    await click('Done');
+    await click('Acknowledge');
+    await expect(comparison).toContainText('Seen by Owner');
+    await expect(comparison).toContainText('₹50 short');
+    await capture('settled');
+    await step('Payments');
+    await click('Check out');
+    await click('Confirm');
+    await step('Arrivals');
+    await expect(page.locator('.stay')).toContainText('Ketan Mehta');
+    await expect(page.getByRole('button', { name: 'Check in', exact: true })).toHaveCount(0);
+    await click('Cleaning');
+    await profile('Housekeeping');
+    await expect(page.locator('main')).not.toContainText(/₹|Mohan|Ketan/);
+    await expect(page.locator('.task')).toContainText('Due within 1h');
+    await capture('cleaning');
+    await click('Mark ready');
+    await profile('Owner');
+    await click('Check in');
+    await click('Confirm');
+    await step('Activity');
+    await expect(page.locator('article').first()).toContainText('Checked in · Ketan');
+    await expect(page.locator('article').filter({ hasText: 'Room 204 marked ready' })).toHaveCount(1);
+    await capture('activity');
+    const hotel = page.getByLabel('Hotel', { exact: true });
+    await hotel.selectOption({ label: 'Lakeview Inn' });
+    await expect(page.locator('.tiles')).toContainText('Available');
+    await expect(page.locator('main')).not.toContainText(/Mohan|Ketan|shortage/);
+    await hotel.selectOption({ label: 'Cedar House' });
+    await expect(page.locator('.tiles')).toContainText('Occupied');
+    await expect(page.locator('.attention')).toContainText('₹50');
+    await click('Review handover →');
+    await expect(comparison).toContainText('₹1,200 → Settled');
+    await expect(comparison).toContainText('₹50 short');
+    expect(errors).toEqual([]);
+  });
+}
