@@ -1,0 +1,146 @@
+.subhead,
+.lead,
+.title,
+.tools,
+.chips,
+nav,
+.create {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.subhead {
+  justify-content: space-between;
+  margin-bottom: 16px;
+  gap: 6px;
+}
+.lead {
+  min-width: 0;
+}
+.page-symbol {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  color: #2457d2;
+  background: #e6efff;
+  font-size: 21px;
+  border-radius: 14px;
+}
+nav {
+  font-size: 12px;
+  gap: 5px;
+  color: var(--muted);
+}
+nav .pi {
+  font-size: 10px;
+}
+h1 {
+  margin: 0;
+  font-size: 25px;
+}
+.title {
+  gap: 4px;
+}
+.trigger {
+  position: relative;
+}
+.active {
+  color: #1849c0;
+  border-color: #abc7ff;
+  background: #e7efff;
+}
+.trigger b {
+  pointer-events: none;
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  min-width: 19px;
+  line-height: 19px;
+  border-radius: 16px;
+  text-align: center;
+  background: #1d4ed8;
+  color: white;
+  font-size: 11px;
+}
+.chips {
+  flex-wrap: wrap;
+  margin: -3px 0 14px;
+}
+.chips button {
+  padding: 4px 10px;
+  background: #eaf1ff;
+  border: none;
+  font-size: 12px;
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+}
+.chips .pi {
+  font-size: 10px;
+}
+.frame.drawer {
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(400px, 100vw);
+  max-width: 100vw;
+  margin: 0 0 0 auto;
+  border-radius: 16px 0 0 16px;
+}
+.drawer form {
+  height: 100%;
+}
+.drawer .frame-body {
+  flex: 1;
+}
+.drawer .plain {
+  margin-right: auto;
+}
+@media (max-width: 700px) {
+  .page-symbol {
+    width: 25px;
+    height: 30px;
+    flex: none;
+    font-size: 15px;
+  }
+  .lead {
+    gap: 5px;
+  }
+  .tools {
+    flex-shrink: 0;
+  }
+  .tools {
+    gap: 5px;
+  }
+  h1 {
+    font-size: clamp(15px, 4.6vw, 19px);
+    overflow-wrap: anywhere;
+  }
+  .title {
+    gap: 0;
+  }
+  .chips button {
+    max-width: 100%;
+  }
+  nav {
+    font-size: 11px;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  .create {
+    border-radius: 50%;
+    padding: 0;
+    width: 39px;
+    height: 39px;
+    justify-content: center;
+  }
+  .create span {
+    display: none;
+  }
+  .frame.drawer {
+    border-radius: 0;
+  }
+}
+
+sp-room-type {
+  display: grid;
+}

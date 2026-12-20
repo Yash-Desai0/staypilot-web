@@ -1,10 +1,3 @@
-<section class="hero line">
-  <div>
-    <small>Tuesday, 22 December 2026</small>
-    <h1>Good afternoon, {{ store.owner ? "Yash" : "Ketan" }}</h1>
-  </div>
-  <button spButton class="primary" (click)="actions.open('New reservation')">＋ New reservation</button>
-</section>
 <div class="metrics">
   @for (m of metrics; track m[0]) {
     <button spButton (click)="nav.go('' + m[2])">
@@ -31,15 +24,7 @@
         </button>
       }
     </div>
-    <sp-stays
-      [items]="
-        nav.tab === 'Arrivals'
-          ? store.arrivals
-          : nav.tab === 'Departures'
-            ? store.departures
-            : store.active
-      "
-    />
+    <sp-stays [items]="visibleStays" />
   </section>
   <section class="panel attention">
     <div class="line">

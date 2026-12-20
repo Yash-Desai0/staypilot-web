@@ -8,21 +8,13 @@
         Calendar
       </button>
     </div>
+    @if (!calendar()) {
+      <small aria-live="polite">{{ rows().length }} stays</small>
+    }
   </div>
   @if (calendar()) {
     <sp-calendar [mobile]="mobile()" />
   } @else {
-    <div class="line filters">
-      <input spInput aria-label="Search" placeholder="Guest or room" [(ngModel)]="query" />
-      <select aria-label="Status" [(ngModel)]="filter">
-        @for (f of ["All", "Confirmed", "In house", "Checked out", "Cancelled"]; track f) {
-          <option>{{ f }}</option>
-        }
-      </select>
-      <input spInput aria-label="Arrival date" type="date" [(ngModel)]="arrival" />
-      <button spButton label="Clear filters" icon="filter-slash" (click)="clear()"></button>
-      <span aria-live="polite">{{ rows().length }} stays</span>
-    </div>
     @if (mobile()) {
       <sp-stays [items]="rows()" />
     } @else {

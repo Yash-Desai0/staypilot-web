@@ -1,28 +1,5 @@
-@if (nav.page === "Rooms") {
-  <div class="filters line">
-    <input
-      spInput
-      aria-label="Room number"
-      placeholder="Search room number"
-      inputmode="numeric"
-      [(ngModel)]="query"
-    /><sp-room-type [rooms]="store.data.rooms" [(type)]="type" />
-    <label
-      >Room status
-      <select aria-label="Room status" [(ngModel)]="store.roomFilter">
-        @for (
-          state of ["All", "Occupied", "Available", "Reserved", "Needs cleaning", "Maintenance"];
-          track state
-        ) {
-          <option>{{ state }}</option>
-        }
-      </select>
-    </label>
-    <button spButton class="plain" (click)="clear()">Show all rooms</button>
-  </div>
-}
 <div class="grid">
-  @for (r of nav.page === "Rooms" ? rooms : store.tasks; track r) {
+  @for (r of rooms; track r) {
     <section class="panel">
       <div class="line">
         <h2>Room {{ r.number }}</h2>
@@ -38,8 +15,7 @@
       <div class="bottom">
         @if (!store.cleaner) {
           <div class="price">
-            <strong>{{ r.rate | inr }}</strong
-            ><small> / night</small>
+            <strong>{{ r.rate | inr }}</strong><small> / night</small>
           </div>
         }
         @if (r.dirty && store.role !== "Receptionist") {
@@ -60,7 +36,7 @@
       </div>
     </section>
   } @empty {
-    <p>{{ store.cleaner ? "No rooms waiting for cleaning." : "No matching rooms." }}</p>
+    <p>{{ store.cleaner ? "No matching cleaning tasks." : "No matching rooms." }}</p>
   }
 </div>
 

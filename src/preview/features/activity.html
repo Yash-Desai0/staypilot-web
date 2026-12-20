@@ -1,12 +1,5 @@
 <section class="panel">
-  <div class="line">
-    <input spInput aria-label="Search events" placeholder="Search events" [(ngModel)]="query" /><button
-      spButton
-      icon="filter-slash"
-      label="Clear events filter"
-      (click)="query = ''"
-    ></button>
-  </div>
+  <h2>Latest activity</h2>
   @for (line of events; track $index) {
     <p>{{ line }}</p>
   } @empty {

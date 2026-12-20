@@ -13,7 +13,6 @@
       (change)="pick($event)"
     />
   </div>
-  <sp-room-type [rooms]="store.data.rooms" [(type)]="type" />
 </div>
 <div class="legend">
   <span class="in">In house</span><span class="booked">Confirmed</span
@@ -37,16 +36,14 @@
     <strong>Room</strong>
     @for (date of dates(); track date) {
       <div [class.today]="date === today">
-        <em>{{ date | date: "EEE" }}</em
-        >{{ date | date: "d MMM" }}
+        <em>{{ date | date: "EEE" }}</em>{{ date | date: "d MMM" }}
       </div>
     }
   </div>
   @for (row of rows(); track row.room.number) {
     <div class="track">
       <div class="number">
-        <strong>{{ row.room.number }}</strong
-        ><em>{{ row.room.type }}</em>
+        <strong>{{ row.room.number }}</strong><em>{{ row.room.type }}</em>
       </div>
       @for (gap of row.gaps; track gap.date) {
         @if (row.room.maintenance || gap.date < today) {

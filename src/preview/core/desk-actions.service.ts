@@ -1,3 +1,5 @@
+import { ConfirmationService } from 'primeng/api';
+import { FiltersService } from './filters.service';
 import { overlaps } from '../utils/calendar';
 import { inject, Injectable, signal } from '@angular/core';
 import { Action, Room, Stay } from '../models/hotel';
@@ -8,11 +10,13 @@ import { HotelStore } from './hotel.store';
 import { Preferences } from './preferences.service';
 @Injectable({ providedIn: 'root' })
 export class DeskActions {
+  private confirmation = inject(ConfirmationService);
+  private filters = inject(FiltersService);
   private store = inject(HotelStore);
   private nav = inject(Navigation);
   private prefs = inject(Preferences);
   readonly visible = signal(false);
-  action: Action | 'Mark ready' | '' = '';
+  action: Action | '' = '';
   error = '';
   selected?: Stay;
   room?: Room;
@@ -39,7 +43,20 @@ export class DeskActions {
   get total() {
     return this.room ? this.room.rate * nights(this.from, this.to) : 0;
   }
-  open(action: Action | 'Mark ready', s?: Stay, r?: Room) {
+  open(action: Action, s?: Stay, r?: Room) {
+    if (action === 'Reset preview') {
+      this.confirmation.confirm({
+        header: action,
+        message: 'Discard changes for both sample hotels and clear all filters?',
+        accept: () => {
+          this.store.reset();
+          this.filters.clearAll();
+          this.nav.go('Overview');
+          this.store.notice = 'Demo data restored';
+        },
+      });
+      return;
+    }
     this.action = action;
     this.selected = s;
     this.room = r;
@@ -55,7 +72,16 @@ export class DeskActions {
   }
 
   ready(room: Room) {
-    if (this.prefs.options().confirmReady) this.open('Mark ready', undefined, room);
+    if (this.prefs.options().confirmReady)
+      this.confirmation.confirm({
+        header: 'Mark room ' + room.number + ' ready?',
+        message:
+          'Confirm that cleaning and inspection are complete. This removes the room from housekeeping tasks.',
+        accept: () => {
+          if (this.store.data.rooms.includes(room) && room.dirty && this.store.role !== 'Receptionist')
+            this.store.clean(room);
+        },
+      });
     else this.store.clean(room);
   }
   dismiss() {
@@ -75,18 +101,7 @@ export class DeskActions {
       this.error = text;
     };
     let message: string = this.action;
-    if (this.action === 'Mark ready' && r) {
-      this.store.clean(r);
-      this.dismiss();
-      return;
-    }
     switch (this.action) {
-      case 'Reset preview':
-        this.store.reset();
-        this.nav.go('Overview');
-        this.store.notice = 'Demo data restored';
-        this.dismiss();
-        return;
       case 'New reservation':
         if (
           !this.guest.trim() ||

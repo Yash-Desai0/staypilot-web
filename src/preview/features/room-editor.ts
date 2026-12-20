@@ -1,3 +1,5 @@
+import { ConfirmationService } from 'primeng/api';
+import { money } from '../utils/stay';
 import { Component, ElementRef, inject, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RoomManagement, Readiness } from '../core/room-management.service';
@@ -11,6 +13,7 @@ import { Input } from '../shared/input';
   templateUrl: './room-editor.html',
 })
 export class RoomEditor {
+  private confirmation = inject(ConfirmationService);
   readonly management = inject(RoomManagement);
   readonly modal = viewChild.required<ElementRef<HTMLDialogElement>>('modal');
   room?: Room;
@@ -27,7 +30,30 @@ export class RoomEditor {
   }
   save() {
     if (!this.room) return;
-    this.error = this.management.save(this.room, this.rate, this.state, this.reason);
-    if (!this.error) this.modal().nativeElement.close();
+    const { room, rate, state, reason } = this;
+    this.error = this.management.validate(room, rate, state, reason);
+    if (this.error) return;
+    const previous = this.management.readiness(room);
+    const changes = [];
+    if (previous !== state) changes.push(previous + ' → ' + state);
+    if (room.rate !== Math.round((rate ?? 0) * 100))
+      changes.push(money(room.rate) + ' → ' + money(Math.round((rate ?? 0) * 100)) + ' per night');
+    const editor = this.modal().nativeElement;
+    editor.close();
+    const restore = () => {
+      this.room = room;
+      editor.showModal();
+    };
+    this.confirmation.confirm({
+      header: 'Update room ' + room.number + '?',
+      message: changes.join(' · ') + '. Reason: ' + reason.trim(),
+      acceptLabel: 'Save changes',
+      reject: restore,
+      accept: () => {
+        this.error = this.management.save(room, rate, state, reason);
+        if (this.error) restore();
+        else this.room = undefined;
+      },
+    });
   }
 }

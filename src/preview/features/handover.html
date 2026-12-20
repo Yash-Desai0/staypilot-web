@@ -1,5 +1,5 @@
 <section class="panel">
-  <h2>Shift {{ store.data.shift }} · Current store.drawer {{ money(store.drawer) }}</h2>
+  <h2>Shift {{ store.data.shift }} · Current drawer {{ money(store.drawer) }}</h2>
   <p>Opening {{ money(store.data.opening) }} + cash received {{ money(store.data.cash) }}</p>
 </section>
 <section class="panel">
@@ -16,10 +16,9 @@
 </section>
 <section class="panel">
   <h2>At handover → Now</h2>
-  @for (item of store.data.snapshot; track item) {
+  @for (item of items; track item) {
     <div class="line">
-      <strong>{{ item.label }}</strong
-      ><span
+      <strong>{{ item.label }}</strong><span
         >{{ item.before }} →
         {{
           item.stay
@@ -38,6 +37,6 @@
       }
     </div>
   } @empty {
-    <p>No carried items.</p>
+    <p>No matching handover items.</p>
   }
 </section>

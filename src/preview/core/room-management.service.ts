@@ -17,7 +17,7 @@ export class RoomManagement {
     if (stays.length) return 'Maintenance is blocked while this room has a reservation.';
     return '';
   }
-  save(room: Room, rate: number | null, state: Readiness, reason: string): string {
+  validate(room: Room, rate: number | null, state: Readiness, reason: string): string {
     if (!this.store.owner || !this.store.data.rooms.includes(room))
       return 'Only an owner can edit this hotel’s rooms.';
     const paise = Math.round((rate ?? 0) * 100);
@@ -32,6 +32,13 @@ export class RoomManagement {
         return restriction;
     }
     if (!reason.trim()) return 'Enter a reason for this change.';
+    return '';
+  }
+  save(room: Room, rate: number | null, state: Readiness, reason: string) {
+    const error = this.validate(room, rate, state, reason);
+    if (error) return error;
+    const previous = this.readiness(room);
+    const paise = Math.round((rate ?? 0) * 100);
     const message =
       'Room ' +
       room.number +

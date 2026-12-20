@@ -1,7 +1,8 @@
+import { FiltersService } from '../core/filters.service';
 import { Component, inject } from '@angular/core';
 import { HotelStore } from '../core/hotel.store';
 import { Navigation } from '../core/navigation';
-import { DeskActions } from '../core/desk-actions.service';
+
 import { Button } from '../shared/button';
 import { money } from '../utils/stay';
 import { Stays } from '../shared/stays';
@@ -20,7 +21,17 @@ export const icons: Record<string, string> = {
 export class Overview {
   readonly store = inject(HotelStore);
   readonly nav = inject(Navigation);
-  readonly actions = inject(DeskActions);
+  private filters = inject(FiltersService);
+  get visibleStays() {
+    return this.filters.stays(
+      'Overview',
+      this.nav.tab === 'Arrivals'
+        ? this.store.arrivals
+        : this.nav.tab === 'Departures'
+          ? this.store.departures
+          : this.store.active,
+    );
+  }
   readonly icons = icons;
   readonly money = money;
   get metricNotes() {

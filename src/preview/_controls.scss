@@ -1,0 +1,142 @@
+.demo-date {
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .demo-date {
+    display: none;
+  }
+}
+button.icon-only,
+.info.icon-only {
+  border-radius: 50%;
+}
+button.info.icon-only:not(.mobile) {
+  width: 30px;
+  height: 30px;
+  color: #566c88;
+}
+button.info:hover {
+  color: #1d4ed8;
+}
+dialog.frame {
+  padding: 0;
+  max-height: 90dvh;
+  overflow: hidden;
+}
+dialog.frame[open],
+.frame form,
+.confirm-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.frame-head,
+.frame-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  flex-shrink: 0;
+}
+.frame-head {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.frame-body {
+  padding: 18px 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  overflow-wrap: anywhere;
+}
+.frame-body > :first-child {
+  margin-top: 0;
+}
+.frame-body > :last-child {
+  margin-bottom: 0;
+}
+.frame-foot {
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+  background: var(--canvas);
+}
+dialog.frame .frame-foot .primary {
+  width: auto;
+  margin: 0;
+}
+.frame button:not(.icon-only) {
+  min-height: 42px;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+body [role='tooltip'] {
+  position: absolute;
+  max-width: min(270px, 80vw);
+  background: #12203a;
+  color: white;
+  font-size: 13px;
+  line-height: 1.45;
+  border-radius: 8px;
+  padding: 8px 11px;
+  box-shadow: 0 5px 15px #0f172a20;
+  pointer-events: none;
+  z-index: 3000;
+}
+body div[role='alertdialog'],
+.sp-confirm {
+  width: min(440px, 94vw);
+  max-height: 90dvh;
+  border-radius: 16px;
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 28px 86px #0f172a40;
+}
+body div:has(> div[role='alertdialog']) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  inset: 0;
+  background: #0f172a80;
+  z-index: 1300;
+}
+.confirm-content {
+  max-height: 88dvh;
+}
+.frame.drawer[open] {
+  animation: enter-drawer 0.16s ease-out;
+}
+@keyframes enter-drawer {
+  from {
+    transform: translateX(25px);
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frame.drawer[open] {
+    animation: none;
+  }
+}
+@media (max-width: 480px) {
+  .frame-head,
+  .frame-body,
+  .frame-foot {
+    padding: 14px;
+  }
+  .frame-foot {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .frame-foot button,
+  .frame-foot button.primary {
+    padding: 8px 10px;
+  }
+  .frame .frame-head h2 {
+    font-size: 18px;
+  }
+}
+
+p-confirmdialog p-dialog:not(:has([aria-modal='true'])) {
+  display: none;
+}

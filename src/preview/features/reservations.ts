@@ -1,26 +1,24 @@
+import { FiltersService } from '../core/filters.service';
 import { Calendar } from './calendar';
 import { Component, inject, signal, computed } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+
 import { ReservationGrid } from './reservation-grid';
 import Fuse from 'fuse.js';
 import { HotelStore } from '../core/hotel.store';
 
 import { Button } from '../shared/button';
-import { Input } from '../shared/input';
 
 import { Stays } from '../shared/stays';
 
 @Component({
-  imports: [Calendar, FormsModule, Button, Input, ReservationGrid, Stays],
+  imports: [Calendar, Button, ReservationGrid, Stays],
   templateUrl: './reservations.html',
 })
 export class Reservations {
-  readonly calendar = signal(false);
+  private filters = inject(FiltersService);
+  readonly calendar = this.filters.calendar;
   private store = inject(HotelStore);
 
-  readonly query = signal('');
-  readonly filter = signal('All');
-  readonly arrival = signal('');
   private media = window.matchMedia('(max-width: 850px)');
   readonly mobile = signal(this.media.matches);
   private resize = () => this.mobile.set(this.media.matches);
@@ -38,9 +36,7 @@ export class Reservations {
     () => new Fuse(this.source(), { keys: ['name'], threshold: 0.32, ignoreLocation: true }),
   );
   readonly rows = computed(() => {
-    const term = this.query().trim(),
-      status = this.filter(),
-      date = this.arrival();
+    const { search: term, status, arrival: date, type } = this.filters.read('Reservations');
     const matches = !term
       ? this.source()
       : /^\d+$/.test(term)
@@ -49,12 +45,10 @@ export class Reservations {
             .search(term)
             .map((r) => r.item);
     return matches.filter(
-      (s) => (status === 'All' || s.status === status) && (!date || s.from === date),
+      (s) =>
+        (!type || s.room.type === type) &&
+        (!status || s.status === status) &&
+        (!date || s.from === date),
     );
   });
-  clear() {
-    this.query.set('');
-    this.filter.set('All');
-    this.arrival.set('');
-  }
 }

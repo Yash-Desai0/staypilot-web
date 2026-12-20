@@ -1,20 +1,21 @@
+import { FiltersService } from '../core/filters.service';
 import { Component, inject } from '@angular/core';
 import { HotelStore } from '../core/hotel.store';
 
-import { Button } from '../shared/button';
-import { FormsModule } from '@angular/forms';
-import { Input } from '../shared/input';
 @Component({
   selector: 'sp-activity',
-  imports: [Button, FormsModule, Input],
+
   templateUrl: './activity.html',
 })
 export class Activity {
   readonly store = inject(HotelStore);
-  query = '';
+  private filters = inject(FiltersService);
   get events() {
-    return this.store.data.log.filter((row) =>
-      row.toLowerCase().includes(this.query.trim().toLowerCase()),
+    const f = this.filters.read('Activity');
+    return this.store.data.log.filter(
+      (row) =>
+        (!f.search || row.toLowerCase().includes(f.search.toLowerCase())) &&
+        (!f.role || row.endsWith(' · ' + f.role)),
     );
   }
 }

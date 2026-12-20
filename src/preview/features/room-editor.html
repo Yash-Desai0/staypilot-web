@@ -1,37 +1,42 @@
-<dialog #modal aria-labelledby="edit-title" (close)="room = undefined">
+<dialog class="frame" #modal aria-labelledby="edit-title" (cancel)="room = undefined">
   @if (room; as r) {
     <form ngNoForm (submit)="$event.preventDefault(); save()">
-      <div class="line">
+      <div class="frame-head">
         <h2 id="edit-title">Edit room {{ r.number }}</h2>
         <button spButton icon="times" label="Close" type="button" (click)="modal.close()"></button>
       </div>
-      <p>{{ r.type }} · Up to {{ r.capacity }} guests</p>
-      <label
-        >Nightly rate (₹)<input
-          spInput
-          type="number"
-          required
-          min="0.01"
-          max="1000000"
-          step="0.01"
-          [(ngModel)]="rate"
-      /></label>
-      <em>Existing reservations keep their booked price.</em>
-      <label
-        >Readiness<select [(ngModel)]="state">
-          <option>Ready</option>
-          <option>Needs cleaning</option>
-          <option>Maintenance</option>
-        </select></label
-      >
-      @if (management.restriction(r); as note) {
-        <em>{{ note }}</em>
-      }
-      <label>Reason for change<input spInput maxlength="120" required [(ngModel)]="reason" /></label>
-      @if (error) {
-        <p role="alert">{{ error }}</p>
-      }
-      <button spButton class="primary" type="submit">Save changes</button>
+      <div class="frame-body">
+        <p>{{ r.type }} · Up to {{ r.capacity }} guests</p>
+        <label
+          >Nightly rate (₹)<input
+            spInput
+            type="number"
+            required
+            min="0.01"
+            max="1000000"
+            step="0.01"
+            [(ngModel)]="rate"
+        /></label>
+        <em>Existing reservations keep their booked price.</em>
+        <label
+          >Readiness<select [(ngModel)]="state">
+            <option>Ready</option>
+            <option>Needs cleaning</option>
+            <option>Maintenance</option>
+          </select></label
+        >
+        @if (management.restriction(r); as note) {
+          <em>{{ note }}</em>
+        }
+        <label>Reason for change<input spInput maxlength="120" required [(ngModel)]="reason" /></label>
+        @if (error) {
+          <p role="alert">{{ error }}</p>
+        }
+      </div>
+      <div class="frame-foot">
+        <button spButton type="button" (click)="modal.close()">Cancel</button
+        ><button spButton class="primary" type="submit">Save changes</button>
+      </div>
     </form>
   }
 </dialog>

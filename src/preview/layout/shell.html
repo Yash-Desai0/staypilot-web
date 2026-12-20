@@ -20,7 +20,7 @@
       }
     </select></label
   >
-  <span class="preview">Demo</span><span class="grow"></span>
+  <span class="preview">Demo</span><small class="demo-date">22 Dec 2026</small><span class="grow"></span>
   <button
     spButton
     icon="refresh"
@@ -96,22 +96,7 @@
 }
 <main>
   <div class="wrap">
-    @if (nav.page !== "Overview") {
-      <div class="line">
-        <div>
-          <small>{{ store.locations[store.site] }} · 22 Dec 2026</small>
-          <h1>{{ nav.page }}</h1>
-        </div>
-        @if (["Reservations", "Rooms"].includes(nav.page)) {
-          <button spButton class="primary" (click)="actions.open('New reservation')">
-            ＋ New reservation
-          </button>
-        }
-        @if (nav.page === "Shift handover") {
-          <button spButton class="primary" (click)="actions.open('Close shift')">Close shift</button>
-        }
-      </div>
-    }
+    <sp-page-header />
     @if (store.notice) {
       <div class="notice" role="status">
         {{ store.notice
@@ -128,34 +113,39 @@
     <footer>Sample data · Refresh to reset stays</footer>
   </div>
 </main>
-<dialog #settings aria-label="Preferences">
-  <div class="line">
+<dialog class="frame" #settings aria-label="Preferences">
+  <div class="frame-head">
     <h2>Preferences</h2>
     <button spButton label="Close" icon="times" (click)="settings.close()"></button>
   </div>
-  @for (option of options; track option[0]) {
-    <label class="option"
-      >{{ option[1]
-      }}<input
-        type="checkbox"
-        [checked]="prefs.options()[option[0]]"
-        (change)="prefs.toggle(option[0]); flyout = ''"
-    /></label>
-  }
-  <p>Saved on this device. Cancellation and demo reset always require confirmation.</p>
-  <button spButton class="primary" (click)="settings.close()">Done</button>
+  <div class="frame-body">
+    @for (option of options; track option[0]) {
+      <label class="option"
+        >{{ option[1]
+        }}<input
+          type="checkbox"
+          [checked]="prefs.options()[option[0]]"
+          (change)="prefs.toggle(option[0]); flyout = ''"
+      /></label>
+    }
+    <p>Saved on this device. Cancellation and demo reset always require confirmation.</p>
+  </div>
+  <div class="frame-foot"><button spButton class="primary" (click)="settings.close()">Done</button></div>
 </dialog>
-<dialog #profile aria-label="User profile">
-  <div class="line">
+<dialog class="frame" #profile aria-label="User profile">
+  <div class="frame-head">
     <h2>{{ store.owner ? "Yash Desai" : store.cleaner ? "Nisha Shah" : "Ketan Mehta" }}</h2>
     <button spButton label="Close" icon="times" (click)="profile.close()"></button>
   </div>
-  <label
-    >Preview role<select [(ngModel)]="store.role" (ngModelChange)="changeContext()">
-      @for (x of store.roles; track x) {
-        <option>{{ x }}</option>
-      }
-    </select></label
-  >
+  <div class="frame-body">
+    <label
+      >Preview role<select [(ngModel)]="store.role" (ngModelChange)="changeContext()">
+        @for (x of store.roles; track x) {
+          <option>{{ x }}</option>
+        }
+      </select></label
+    >
+  </div>
+  <div class="frame-foot"><button spButton (click)="profile.close()">Done</button></div>
 </dialog>
-<sp-action-dialog />
+<sp-action-dialog /><sp-confirmations />

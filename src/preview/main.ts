@@ -1,3 +1,4 @@
+import { ConfirmationService } from 'primeng/api';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
@@ -8,6 +9,7 @@ import { previewOnly } from './core/preview.interceptor';
 
 bootstrapApplication(Shell, {
   providers: [
+    ConfirmationService,
     provideRouter(routes),
     providePrimeNG({ unstyled: true }),
     provideHttpClient(withInterceptors([previewOnly])),

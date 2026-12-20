@@ -43,12 +43,6 @@ export class HotelStore {
   get shortage() {
     return this.data.recounted ? 0 : this.data.expected - this.data.counted;
   }
-  roomFilter = 'All';
-  get filteredRooms() {
-    return this.data.rooms.filter(
-      (room) => this.roomFilter === 'All' || this.status(room) === this.roomFilter,
-    );
-  }
   shortStatus(state: string) {
     if (state === 'Needs cleaning') return 'Cleaning';
     if (state === 'Maintenance') return 'Service';

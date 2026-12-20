@@ -1,3 +1,4 @@
+import { FiltersService } from '../core/filters.service';
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { HotelStore } from './hotel.store';
@@ -8,22 +9,23 @@ export const groups = [
   { label: 'Operations', icon: 'briefcase', items: ['Housekeeping', 'Activity'] },
 ];
 export const slug = (name: string) => name.toLowerCase().replaceAll(' ', '-');
+const pagesByPath = new Map(
+  groups.flatMap((g) => g.items).map((page) => ['/' + slug(page), page] as const),
+);
 @Injectable({ providedIn: 'root' })
 export class Navigation {
+  private filters = inject(FiltersService);
   private router = inject(Router);
   private store = inject(HotelStore);
   menu = false;
   tab = 'Arrivals';
   get page() {
-    return (
-      groups.flatMap((g) => g.items).find((p) => this.router.url.split('?')[0] === '/' + slug(p)) ??
-      'Overview'
-    );
+    return pagesByPath.get(this.router.url.split(/[?#]/)[0]) ?? 'Overview';
   }
-  go(name: string, filter = 'All') {
+  go(name: string, filter?: string) {
     this.menu = false;
     this.store.notice = '';
-    this.store.roomFilter = filter;
+    if (name === 'Rooms' && filter) this.filters.apply('Rooms', { status: filter });
     if (['Arrivals', 'Departures'].includes(name)) {
       this.tab = name;
       name = 'Overview';

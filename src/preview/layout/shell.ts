@@ -1,3 +1,5 @@
+import { PageHeader } from './page-header';
+import { Confirmations } from '../shared/confirmations';
 import { Component, inject, HostListener, viewChild, ElementRef } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -9,7 +11,7 @@ import { ActionDialog } from '../shared/action-dialog';
 import { Button } from '../shared/button';
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, FormsModule, ActionDialog, Button],
+  imports: [PageHeader, Confirmations, RouterOutlet, FormsModule, ActionDialog, Button],
   templateUrl: './shell.html',
   host: { '[class.compact]': 'prefs.options().compact', '[class.narrow]': 'prefs.options().icons' },
 })

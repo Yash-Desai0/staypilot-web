@@ -1,14 +1,3 @@
-.filters {
-  justify-content: flex-start;
-  gap: 10px;
-}
-.filters input {
-  flex: 1;
-  min-width: 135px;
-}
-.filters .plain {
-  margin-left: auto;
-}
 .grid .panel {
   display: flex;
   flex-direction: column;
@@ -49,27 +38,6 @@
   color: var(--muted);
 }
 @media (max-width: 620px) {
-  .filters {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .filters input,
-  .filters .plain {
-    grid-column: 1/-1;
-    width: 100%;
-  }
-  .filters select,
-  sp-room-type {
-    max-width: 100%;
-    min-width: 0;
-  }
-  .filters label {
-    font-size: 0;
-  }
-  .filters label select {
-    font-size: 14px;
-    width: 100%;
-  }
   .bottom .price {
     flex-basis: 100%;
   }

@@ -1,0 +1,126 @@
+<div class="subhead">
+  <div class="lead">
+    <span [class]="'page-symbol pi pi-' + meta.icon" aria-hidden="true"></span>
+    <div>
+      <nav aria-label="Breadcrumb">
+        {{ group }} <span class="pi pi-angle-right"></span>
+        <span aria-current="page">{{ nav.page }}</span>
+      </nav>
+      <div class="title">
+        <h1>{{ nav.page }}</h1>
+        <sp-info [title]="scope" [text]="meta.help" />
+      </div>
+    </div>
+  </div>
+  <div class="tools">
+    @if (chips.length) {
+      <button
+        spButton
+        icon="filter-slash"
+        label="Clear filters"
+        (click)="filters.apply(scope, {})"
+      ></button>
+    }
+    <div class="trigger">
+      <button
+        spButton
+        icon="filter"
+        label="Filters"
+        aria-haspopup="dialog"
+        [class.active]="chips.length"
+        (click)="open()"
+      ></button>
+      @if (chips.length) {
+        <b aria-live="polite">{{ chips.length }}</b>
+      }
+    </div>
+    @if (["Overview", "Reservations", "Rooms"].includes(nav.page)) {
+      <button
+        spButton
+        class="primary create"
+        icon="plus"
+        name="New reservation"
+        (click)="actions.open('New reservation')"
+      >
+        <span>New reservation</span>
+      </button>
+    }
+    @if (nav.page === "Shift handover") {
+      <button
+        spButton
+        class="primary create"
+        name="Close shift"
+        icon="lock"
+        (click)="actions.open('Close shift')"
+      >
+        <span>Close shift</span>
+      </button>
+    }
+  </div>
+</div>
+@if (chips.length) {
+  <div class="chips">
+    @for (chip of chips; track chip.key) {
+      <button spButton [name]="'Remove ' + chip.label + ' filter'" (click)="remove(chip.key)">
+        {{ chip.label }} · {{ chip.value }} <span class="pi pi-times"></span>
+      </button>
+    }
+  </div>
+}
+<dialog #drawer class="frame drawer" aria-labelledby="filter-title" (cancel)="draft = {}">
+  <form ngNoForm (submit)="$event.preventDefault(); apply()">
+    <div class="frame-head">
+      <div>
+        <small>{{ scope }}</small>
+        <h2 id="filter-title">Filters</h2>
+      </div>
+      <button
+        spButton
+        type="button"
+        icon="times"
+        label="Close filters"
+        (click)="drawer.close()"
+      ></button>
+    </div>
+    <div class="frame-body">
+      @for (field of meta.fields; track field.key) {
+        <label
+          >{{ field.label }}
+          @if (field.key === "type") {
+            <sp-room-type
+              [rooms]="hotel.data.rooms"
+              [type]="draft[field.key] || ''"
+              (typeChange)="draft[field.key] = $event"
+            />
+          } @else if (field.options) {
+            <select
+              [attr.aria-label]="field.label"
+              [ngModel]="draft[field.key] || ''"
+              (ngModelChange)="draft[field.key] = $event"
+            >
+              <option value="">All</option>
+              @for (option of field.options; track option) {
+                <option [value]="option">{{ option }}</option>
+              }
+            </select>
+          } @else {
+            <input
+              spInput
+              [type]="field.kind || 'text'"
+              [attr.aria-label]="field.label"
+              maxlength="80"
+              [ngModel]="draft[field.key] || ''"
+              (ngModelChange)="draft[field.key] = $event"
+            />
+          }
+        </label>
+      }
+      <p>{{ meta.help }}</p>
+    </div>
+    <div class="frame-foot">
+      <button spButton type="button" class="plain" (click)="draft = {}">Reset</button>
+      <button spButton type="button" (click)="drawer.close()">Cancel</button>
+      <button spButton type="submit" class="primary">Apply filters</button>
+    </div>
+  </form>
+</dialog>

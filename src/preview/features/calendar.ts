@@ -1,3 +1,4 @@
+import { FiltersService } from '../core/filters.service';
 import {
   afterNextRender,
   Injector,
@@ -15,7 +16,7 @@ import { HotelStore } from '../core/hotel.store';
 import { DeskActions } from '../core/desk-actions.service';
 import { Button } from '../shared/button';
 import { Input } from '../shared/input';
-import { RoomType } from '../shared/room-type';
+
 import { StayActions } from '../shared/stay-actions';
 import { MoneyPipe } from '../shared/money.pipe';
 import { day } from '../data/fixtures';
@@ -24,7 +25,7 @@ import { timeline, offset } from '../utils/calendar';
 
 @Component({
   selector: 'sp-calendar',
-  imports: [Button, Input, RoomType, StayActions, FormsModule, DatePipe, MoneyPipe],
+  imports: [Button, Input, StayActions, FormsModule, DatePipe, MoneyPipe],
   templateUrl: './calendar.html',
   styleUrl: './calendar.scss',
 })
@@ -42,7 +43,7 @@ export class Calendar {
   readonly mobile = input.required<boolean>();
   readonly today = day;
   readonly start = signal(offset(day, -1));
-  readonly type = signal('');
+  private filters = inject(FiltersService);
   readonly focus = signal<Stay | undefined>(undefined);
   readonly length = computed(() => (this.mobile() ? 3 : 7));
   readonly dates = computed(() =>
@@ -51,8 +52,9 @@ export class Calendar {
   readonly rows = computed(() => {
     this.store.revision();
     const { rooms, stays } = this.store.data;
+    const activeFilters = this.filters.read('Calendar');
     return timeline(
-      rooms.filter((room) => !this.type() || room.type === this.type()),
+      rooms.filter((room) => this.filters.roomMatches(room, activeFilters)),
       stays,
       this.dates(),
     );
