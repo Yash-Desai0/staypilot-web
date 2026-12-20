@@ -42,7 +42,7 @@ for (const width of [360, 768, 1366]) {
 test('room board filters live statuses and resets', async ({ page }) => {
   await page.goto('/');
   await page.locator('.tiles').getByText('103').click();
-  await expect(page.getByLabel('Room status')).toHaveValue('Needs cleaning');
+  await expect(page.getByRole('combobox', { name: 'Room status' })).toHaveValue('Needs cleaning');
   await expect(page.locator('.grid .panel')).toHaveCount(2);
   await page.getByText('Show all rooms').click();
   await expect(page.locator('.grid .panel')).toHaveCount(12);
