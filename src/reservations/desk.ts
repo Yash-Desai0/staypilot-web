@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { ToastService } from '../feedback/toast.service';
 import { DeskApi, Room, Search, Stay } from './desk-api';
 import { RoomCalendar } from './calendar';
+import { GuestBill } from '../billing/guest-bill';
 import { offset, nights } from '../shared/calendar';
 
 export function hotelDate(offset = 0) {
@@ -13,13 +14,13 @@ export function hotelDate(offset = 0) {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' }).format(now);
 }
 
-type Panel = 'reserve' | 'edit' | 'cancel' | 'check-in' | 'details';
+type Panel = 'reserve' | 'edit' | 'cancel' | 'check-in' | 'details' | 'bill';
 
 @Component({
   selector: 'app-desk',
   templateUrl: './desk.html',
   styleUrl: './desk.scss',
-  imports: [FormsModule, CurrencyPipe, RoomCalendar],
+  imports: [FormsModule, CurrencyPipe, RoomCalendar, GuestBill],
 })
 export class Desk implements OnInit {
   private readonly api = inject(DeskApi);
@@ -131,7 +132,7 @@ export class Desk implements OnInit {
     this.readiness = room.readiness;
   }
 
-  selectStay(stay: Stay, panel: 'cancel' | 'check-in' | 'details') {
+  selectStay(stay: Stay, panel: 'cancel' | 'check-in' | 'details' | 'bill') {
     this.reset();
     this.selectedStay = stay;
     this.panel = panel;

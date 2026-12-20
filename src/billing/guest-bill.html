@@ -1,0 +1,84 @@
+<div class="row">
+  <h2>Guest bill</h2>
+  <button [disabled]="busy()" (click)="close.emit()">Back to desk</button>
+</div>
+<p>{{stay().guestName}} · Room {{room()}} · {{stay().arrival}} – {{stay().departure}}</p>
+@if(bill(); as b){
+<div class="totals">
+  <div>Stay total<strong>{{money(b.totalPaise)}}</strong></div>
+  <div>Paid<strong>{{money(b.totalPaise-b.duePaise)}}</strong></div>
+  <div>Balance due<strong data-testid="due">{{money(b.duePaise)}}</strong></div>
+</div>
+@if(b.duePaise===0){
+<p class="paid">Paid in full</p>
+} @else if(stay().status==='CHECKED_IN'){ @if(pending();as draft){
+<section>
+  <h3>Confirm payment</h3>
+  <p>{{money(draft.payment.amountPaise)}} · {{draft.payment.method}} {{draft.payment.reference}}</p>
+  @if(uncertain()){
+  <p role="alert">
+    Payment outcome unknown. Retry this same request or reopen the bill to check receipts before
+    recording another payment.
+  </p>
+  }@else{
+  <p>Remaining after payment {{money(b.duePaise-draft.payment.amountPaise)}}</p>
+  }
+  <div class="row">
+    @if(!uncertain()){<button [disabled]="busy()" (click)="pending.set(null)">Edit payment</button>}
+    <button class="pay" [disabled]="busy()" (click)="confirm()">
+      {{uncertain()?'Retry payment':'Confirm payment'}}
+    </button>
+  </div>
+</section>
+}@else{
+<form ngNativeValidate (ngSubmit)="review()">
+  <label
+    >Amount (₹)<input
+      name="amount"
+      required
+      inputmode="decimal"
+      maxlength="18"
+      [(ngModel)]="amount"
+  /></label>
+  <label
+    >Payment method<select name="method" [(ngModel)]="method">
+      <option value="CASH">Cash</option>
+      <option value="UPI">UPI</option>
+    </select></label
+  >
+  @if(method==='UPI'){<label
+    >UPI reference<input
+      name="reference"
+      required
+      maxlength="120"
+      autocomplete="off"
+      [(ngModel)]="reference" /></label
+  >}
+  <button class="pay" [disabled]="busy()">Review payment</button>
+</form>
+}}
+<h3>Payment history</h3>
+@for(r of b.receipts;track r.id){
+<section>
+  <div class="row">
+    <strong>{{money(r.amountPaise)}} · {{r.method}}</strong>
+    <button
+      [attr.aria-expanded]="selected()===r.id"
+      (click)="selected.set(selected()===r.id?null:r.id)"
+    >
+      Receipt #{{r.eventId}}
+    </button>
+  </div>
+  <p>{{r.recordedAt | date:'d MMM y, h:mm:ss a':'+0530'}} IST · {{r.actorName}}</p>
+  @if(selected()===r.id){ @if(r.reference){
+  <p>UPI reference {{r.reference}}</p>
+  }
+  <p>Balance after payment <strong>{{money(r.duePaise)}}</strong></p>
+  <small>Receipt ID {{r.id}}</small>
+  }
+</section>
+}@empty{
+<p>No payments recorded.</p>
+} }@else if(busy()){
+<p role="status">Loading bill…</p>
+} @else{<button (click)="refresh()">Reload bill</button>}

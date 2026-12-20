@@ -1,3 +1,4 @@
+@if (panel !== 'bill') {
 <form class="filters" ngNativeValidate (ngSubmit)="refresh()">
   <label
     >Arrival<input
@@ -39,7 +40,15 @@
 <p>Apply your dates and guest count to update the rooms below.</p>
 } @if (stale()) {
 <p role="alert">Data may be out of date. Close any open form and refresh before continuing.</p>
-} @if (panel) {
+} } @if (panel === 'bill' && selectedStay; as guest) {
+<sp-guest-bill
+  [hotel]="hotel()"
+  [stay]="guest"
+  [room]="numbers().get(guest.roomId) ?? '—'"
+  (writing)="writing.emit($event)"
+  (close)="reset()"
+/>
+} @else if (panel) {
 <form class="editor" ngNativeValidate (ngSubmit)="submit()">
   @if (selectedRoom; as room) { @if (panel === 'reserve') {
   <h2>Reserve room {{room.number}}</h2>
@@ -104,8 +113,16 @@
   } }
   <div class="actions">
     <button type="button" class="quiet" [disabled]="busy()" (click)="reset()">Back</button>
-    @if(panel==='details'){ @if(selectedStay?.status==='CONFIRMED'){
-    @if(canCheckIn(selectedStay!)){<button type="button" (click)="panel='check-in'">Check in</button
+    @if(panel==='details'){ @if(selectedStay?.status==='CHECKED_IN'){<button
+      type="button"
+      (click)="panel='bill'"
+    >
+      View bill</button
+    >} @if(selectedStay?.status==='CONFIRMED'){ @if(canCheckIn(selectedStay!)){<button
+      type="button"
+      (click)="panel='check-in'"
+    >
+      Check in</button
     >}
     <button type="button" class="quiet" (click)="panel='cancel'">Cancel</button>
     } } @else {
@@ -199,7 +216,11 @@
     </p>
     {{stay.status.replace('_',' ')}} · {{stay.totalPaise / 100 | currency:'INR'}}
   </div>
-  @if (stay.status === 'CONFIRMED') {
+  @if (stay.status === 'CHECKED_IN' || stay.status === 'CHECKED_OUT') {
+  <button [disabled]="busy() || changed || stale()" (click)="selectStay(stay,'bill')">
+    View bill
+  </button>
+  } @if (stay.status === 'CONFIRMED') {
   <div class="actions">
     @if (stay.arrival === today) {
     <button

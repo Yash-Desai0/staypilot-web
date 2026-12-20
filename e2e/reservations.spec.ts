@@ -135,8 +135,8 @@ test('owner can update the rate but a stale editor cannot overwrite it', async (
 });
 
 for (const width of [1366, 360]) {
-  test(`calendar, room readiness and check-in at ${width}px`, async ({ page }) => {
-    test.setTimeout(60000);
+  test(`calendar, room readiness, check-in and split payment at ${width}px`, async ({ page }) => {
+    test.setTimeout(100000);
     page.setDefaultTimeout(7000);
     await page.setViewportSize({ width, height: 850 });
     await desk(page.request, 'owner');
@@ -213,6 +213,39 @@ for (const width of [1366, 360]) {
     );
     if (process.env.CAPTURE_EVIDENCE === 'yes')
       await page.screenshot({ path: `../private-evidence/SP-24-${width}.png`, fullPage: true });
+    await stay.getByRole('button', { name: 'View bill' }).click();
+    const due = page.getByTestId('due');
+    await expect(page.locator('.filters')).toHaveCount(0);
+    await expect(due).toHaveText('₹3,150.50');
+    const amount = page.getByLabel('Amount (₹)');
+    await amount.fill('3150.51');
+    await button('Review payment').click();
+    await expect(button('Confirm payment')).toHaveCount(0);
+    await amount.fill('2000.25');
+    await button('Review payment').click();
+    await button('Confirm payment').click();
+    await expect(due).toHaveText('₹1,150.25');
+    await page.getByLabel('Payment method').selectOption('UPI');
+    await page.getByLabel('UPI reference').fill('DEMO-' + width);
+    await button('Review payment').click();
+    await button('Confirm payment').click();
+    await expect(due).toHaveText('₹0');
+    await expect(page.getByText('Paid in full')).toBeVisible();
+    await page.reload();
+    await stay.getByRole('button', { name: 'View bill' }).click();
+    await expect(due).toHaveText('₹0');
+    const receipts = page.getByRole('button', { name: /Receipt #/ });
+    await expect(receipts).toHaveCount(2);
+    await receipts.first().click();
+    await expect(page.getByText('UPI reference DEMO-' + width)).toBeVisible();
+    await expect(page.getByText(/Balance after payment/)).toContainText('₹0');
+    await receipts.last().click();
+    await expect(page.getByText(/Balance after payment/)).toContainText('₹1,150.25');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+    if (process.env.CAPTURE_EVIDENCE === 'yes')
+      await page.screenshot({ path: `../private-evidence/SP-05-${width}.png`, fullPage: true });
     await button('Surat Riverside').click();
     await expect(page.getByText('River view twin')).toBeVisible();
     await expect(gap).toBeEnabled();

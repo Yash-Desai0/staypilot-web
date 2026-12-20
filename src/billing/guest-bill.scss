@@ -1,0 +1,103 @@
+:host {
+  display: block;
+  overflow-wrap: anywhere;
+  margin-top: 20px;
+  color: #1e293b;
+}
+.row,
+form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+h2,
+p,
+label {
+  margin: 0;
+}
+h2 {
+  font-size: 22px;
+}
+h3 {
+  font-size: 16px;
+  margin: 20px 0 10px;
+}
+p {
+  margin: 8px 0;
+  font-size: 14px;
+}
+.totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: 8px;
+  margin: 16px 0;
+}
+.totals div {
+  background: #eff6ff;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.totals strong {
+  display: block;
+  font-size: 20px;
+  color: #1d4ed8;
+}
+form,
+section {
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #dbe3ef;
+  margin: 8px 0;
+}
+form {
+  align-items: end;
+  background: #f8fafc;
+}
+label {
+  min-width: 0;
+  flex: 1 1 144px;
+}
+input,
+select,
+button {
+  border: 1px solid #bac9de;
+  border-radius: 8px;
+  padding: 9px 12px;
+  min-height: 44px;
+  background: white;
+  font: inherit;
+  color: inherit;
+}
+input,
+select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  font-size: 16px;
+}
+button {
+  color: #1d4ed8;
+  font-size: 14px;
+  font-weight: 600;
+}
+.pay {
+  background: #1d4ed8;
+  color: white;
+  border-color: transparent;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.paid {
+  color: #047857;
+  font-weight: 700;
+}
+small {
+  letter-spacing: 0;
+  text-transform: none;
+  color: #475569;
+}

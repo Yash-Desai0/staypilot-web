@@ -2,12 +2,7 @@ import { validText } from './validation';
 import { Payment, PaymentResult, Receipt } from '../models/billing';
 import { Stay } from '../models/hotel';
 
-export function parsePaise(raw: string): number {
-  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(raw.trim());
-  if (!match) return NaN;
-  const amount = Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
-  return Number.isSafeInteger(amount) ? amount : NaN;
-}
+export { parsePaise } from '../../shared/money';
 
 export function receiptId(site: number, index: number) {
   return 'SP-' + (site + 1) + '-' + String(index).padStart(4, '0');
