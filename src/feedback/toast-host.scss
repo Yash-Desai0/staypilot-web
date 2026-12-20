@@ -43,8 +43,6 @@
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-  max-height: 30dvh;
-  overflow: auto;
 }
 strong {
   display: block;
@@ -80,5 +78,37 @@ button:focus-visible {
 @media print {
   :host {
     display: none;
+  }
+}
+
+.pending {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 12px;
+  color: #485970;
+  margin-top: 4px;
+}
+.clear-all {
+  width: auto;
+  height: auto;
+  min-height: 30px;
+  border-radius: 6px;
+  padding: 2px 4px;
+  font:
+    600 12px/1.4 'Segoe UI',
+    sans-serif;
+  color: #1d4ed8;
+}
+@media (max-height: 420px) {
+  .toast {
+    padding-block: 5px;
+  }
+  .copy strong {
+    display: none;
+  }
+  .pending {
+    margin: 0;
   }
 }

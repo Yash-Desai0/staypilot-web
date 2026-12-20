@@ -1,3 +1,4 @@
+import { Clamp } from '../../shared/clamp';
 import { Router, NavigationStart } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component, inject, ElementRef, viewChild } from '@angular/core';
@@ -13,7 +14,7 @@ import { Input } from '../shared/input';
 import { Info } from '../shared/info';
 @Component({
   selector: 'sp-page-header',
-  imports: [RoomType, FormsModule, Button, Input, Info],
+  imports: [Clamp, RoomType, FormsModule, Button, Input, Info],
   templateUrl: './page-header.html',
   styleUrl: './page-header.scss',
 })

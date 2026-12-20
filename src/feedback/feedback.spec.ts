@@ -95,3 +95,24 @@ it('renders plain text, pauses and expires the toast', () => {
   vi.advanceTimersByTime(8000);
   expect(toast.current()).toBeNull();
 });
+
+it('drains mixed bursts in order, cancels old timers and clears the queue', () => {
+  vi.useFakeTimers();
+  const { toast } = setup();
+  toast.show('success', 'Saved');
+  for (let i = 0; i < 50; i++) toast.show('error', 'Conflict ' + i);
+  toast.show('error', 'Conflict 1');
+  expect(toast.pending()).toBe(50);
+  vi.advanceTimersByTime(4500);
+  expect(toast.current()?.message).toBe('Conflict 0');
+  vi.advanceTimersByTime(7900);
+  toast.dismiss();
+  vi.advanceTimersByTime(100);
+  expect(toast.current()?.message).toBe('Conflict 1');
+  toast.dismissAll();
+  expect(toast.pending()).toBe(0);
+  expect(toast.current()).toBeNull();
+  toast.show('success', 'Saved');
+  vi.advanceTimersByTime(4500);
+  expect(toast.current()).toBeNull();
+});

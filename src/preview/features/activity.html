@@ -9,7 +9,7 @@
       <span [class]="'pi pi-' + icons[e.category]" aria-hidden="true"></span>
       <div>
         <small>{{ e.category }} · Shift {{ e.shift }} · {{ e.actor }}</small>
-        <p>{{ e.message }}</p>
+        <p [spClamp]="e.message" [lines]="2"></p>
       </div>
       <time>{{ e.time }}</time>
     </article>

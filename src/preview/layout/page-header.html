@@ -61,8 +61,8 @@
 @if (chips.length) {
   <div class="chips">
     @for (chip of chips; track chip.key) {
-      <button spButton [name]="'Remove ' + chip.label + ' filter'" (click)="remove(chip.key)">
-        {{ chip.label }} · {{ chip.value }} <span class="pi pi-times"></span>
+      <button spButton hint="" [name]="'Remove ' + chip.label + ' filter'" (click)="remove(chip.key)">
+        <span [spClamp]="chip.label + ' · ' + chip.value"></span> <span class="pi pi-times"></span>
       </button>
     }
   </div>

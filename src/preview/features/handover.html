@@ -34,7 +34,7 @@
     <small>Closed by {{ shift.actor }} · {{ shift.time }} IST</small>
     <p>Expected {{ shift.expected | inr }} · Counted {{ shift.counted | inr }}</p>
     @if (vm.review.recount) {
-      <em>Review carry-forward · {{ vm.review.recount }}</em>
+      <em [spClamp]="'Review carry-forward · ' + vm.review.recount" [lines]="2"></em>
     }
   </div>
   <span class="badge" [class.amber]="shift.expected !== shift.counted && !vm.review.recount">{{
@@ -56,7 +56,7 @@
           [class.pi-sparkles]="row.item.type === 'Cleaning'"
         ></span>
         <div>
-          <strong>{{ row.item.label }}</strong>
+          <strong [spClamp]="row.item.label" [lines]="2"></strong>
           <div class="progress" [class.done]="row.closed">{{ row.item.before }} → {{ row.now }}</div>
           @if (row.proof) {
             <em>{{ row.proof }}</em>
@@ -80,8 +80,7 @@
     @for (row of vm.added; track row.id) {
       <div class="task">
         <div>
-          <em>{{ row.type }}</em
-          ><strong>{{ row.label }}</strong>
+          <em>{{ row.type }}</em><strong [spClamp]="row.label" [lines]="2"></strong>
         </div>
         <b>{{ row.before }}</b>
       </div>

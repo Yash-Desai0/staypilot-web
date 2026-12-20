@@ -9,6 +9,8 @@ export class ToastService implements OnDestroy {
   private active = signal<Toast | null>(null);
   readonly current = this.active.asReadonly();
   private queue: Toast[] = [];
+  private count = signal(0);
+  readonly pending = this.count.asReadonly();
   private timer?: ReturnType<typeof setTimeout>;
   private epoch = 0;
   get scope() {
@@ -20,6 +22,7 @@ export class ToastService implements OnDestroy {
     if (!message || matches(this.current()) || this.queue.some(matches)) return;
     this.queue.push({ severity, message });
     if (!this.current()) this.dismiss();
+    else this.count.set(this.queue.length);
   }
   pause() {
     clearTimeout(this.timer);
@@ -31,10 +34,14 @@ export class ToastService implements OnDestroy {
   }
   dismiss() {
     this.active.set(this.queue.shift() ?? null);
+    this.count.set(this.queue.length);
     this.resume();
   }
   clear() {
     this.epoch++;
+    this.dismissAll();
+  }
+  dismissAll() {
     this.queue = [];
     this.dismiss();
   }

@@ -54,7 +54,7 @@
         >
           <i>{{ s.name.charAt(0) }}</i>
           <span class="grow"
-            >{{ s.name }}<em>Room {{ s.room.number }} · {{ s.status }}</em></span
+            ><span [spClamp]="s.name"></span><em>Room {{ s.room.number }} · {{ s.status }}</em></span
           >
           <span class="end"
             >{{ s.total | inr
@@ -91,7 +91,7 @@
           >{{ r.id }}<em>{{ r.date | date: "d MMM y" }} · Shift {{ r.shift }}</em></span
         >
         <span
-          >{{ r.stay.name }}<em>Room {{ r.stay.room.number }}</em></span
+          ><span [spClamp]="r.stay.name"></span><em>Room {{ r.stay.room.number }}</em></span
         >
         <span class="method">{{ r.method }}</span><strong>{{ r.amount | inr }}</strong
         ><span class="pi pi-angle-right"></span>

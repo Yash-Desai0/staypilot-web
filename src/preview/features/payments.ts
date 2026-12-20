@@ -1,3 +1,4 @@
+import { Clamp } from '../../shared/clamp';
 import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HotelStore } from '../core/hotel.store';
@@ -10,7 +11,7 @@ import { ReceiptDialog } from './receipt';
 
 @Component({
   selector: 'sp-payments',
-  imports: [DatePipe, Button, MoneyPipe, BillDetails, ReceiptDialog],
+  imports: [Clamp, DatePipe, Button, MoneyPipe, BillDetails, ReceiptDialog],
   templateUrl: './payments.html',
   styleUrl: './payments.scss',
 })

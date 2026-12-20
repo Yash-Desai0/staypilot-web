@@ -2,8 +2,7 @@
   <div class="stay">
     <i>{{ s.name[0] }}{{ s.name.split(" ")[1]?.[0] }}</i>
     <div class="grow">
-      <strong>{{ s.name }}</strong
-      ><em>Room {{ s.room.number }} · {{ s.room.type }}</em>
+      <strong [spClamp]="s.name"></strong><em>Room {{ s.room.number }} · {{ s.room.type }}</em>
     </div>
     <div>
       {{ s.from | date: "d MMM" }} – {{ s.to | date: "d MMM"

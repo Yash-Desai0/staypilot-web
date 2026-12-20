@@ -1,3 +1,4 @@
+import { Clamp } from '../../shared/clamp';
 import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { FiltersService } from '../core/filters.service';
 import { HotelStore } from '../core/hotel.store';
@@ -9,7 +10,7 @@ import { difference, tasks } from '../utils/handover';
 import { ClosedShift, ShiftItem } from '../models/handover';
 @Component({
   selector: 'sp-handover',
-  imports: [Button, MoneyPipe],
+  imports: [Clamp, Button, MoneyPipe],
   templateUrl: './handover.html',
   styleUrl: './handover.scss',
 })

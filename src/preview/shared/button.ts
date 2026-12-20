@@ -1,9 +1,10 @@
+import { TooltipOwner } from '../../shared/tooltip-owner';
 import { Tooltip } from 'primeng/tooltip';
 import { inject, effect } from '@angular/core';
 import { Component, input } from '@angular/core';
 @Component({
   selector: 'button[spButton]',
-  hostDirectives: [Tooltip],
+  hostDirectives: [Tooltip, TooltipOwner],
   template: `@if (icon()) {
       <span [class]="'pi pi-' + icon()" aria-hidden="true"></span>
     }
@@ -23,11 +24,11 @@ export class Button {
       tooltipStyleClass: 'sp-tip',
     });
     effect(() =>
-      this.tip.setOption({ tooltipLabel: this.hint() || this.label() || this.name() || null }),
+      this.tip.setOption({ tooltipLabel: this.hint() ?? (this.label() || this.name() || null) }),
     );
   }
   readonly name = input('');
-  readonly hint = input('');
+  readonly hint = input<string>();
   readonly icon = input('');
   readonly label = input('');
 }

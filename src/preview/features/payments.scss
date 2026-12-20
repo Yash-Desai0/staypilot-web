@@ -136,3 +136,7 @@ button.receipt {
     font-size: 13px;
   }
 }
+
+.receipt > span {
+  min-width: 0;
+}

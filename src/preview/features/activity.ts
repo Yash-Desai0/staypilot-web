@@ -1,3 +1,4 @@
+import { Clamp } from '../../shared/clamp';
 import { FiltersService } from '../core/filters.service';
 import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { HotelStore } from '../core/hotel.store';
@@ -5,7 +6,7 @@ import { visibleEvents } from '../utils/operations';
 import { Button } from '../shared/button';
 @Component({
   selector: 'sp-activity',
-  imports: [Button],
+  imports: [Clamp, Button],
   templateUrl: './activity.html',
   styleUrl: './activity.scss',
 })

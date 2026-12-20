@@ -68,6 +68,11 @@ h1 {
   margin: -3px 0 14px;
 }
 .chips button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: min(100%, 320px);
+  min-width: 0;
   padding: 4px 10px;
   background: #eaf1ff;
   border: none;
