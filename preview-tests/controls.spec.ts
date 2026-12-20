@@ -75,7 +75,7 @@ test('filters limit the requested panels without changing hotel totals', async (
   await open();
   await drawer.getByLabel('Arrival today').selectOption('Yes');
   await apply();
-  await expect(page.locator('.grid .panel')).toHaveCount(1);
+  await expect(page.locator('sp-housekeeping .task')).toHaveCount(1);
   await page.goto('/shift-handover');
   await open();
   await drawer.getByLabel('Item type').selectOption('Balance');

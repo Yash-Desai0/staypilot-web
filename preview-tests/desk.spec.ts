@@ -48,7 +48,7 @@ test('handover comparison keeps original cash and room state', async ({ page }) 
   await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(page.getByText('Expected ₹8,000 · Counted ₹7,800')).toBeVisible();
   await page.getByRole('button', { name: /Housekeeping/ }).click();
-  await page.getByText('Mark ready').first().click();
+  await page.getByRole('button', { name: 'Mark ready', exact: true }).first().click();
   await page.getByRole('button', { name: 'Shift handover' }).click();
   await expect(page.getByText('Dirty → Ready')).toBeVisible();
 });
