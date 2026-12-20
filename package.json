@@ -8,7 +8,8 @@
   "scripts": {
     "build": "ng build",
     "test": "ng test",
-    "start": "ng serve --proxy-config proxy.json"
+    "start": "ng serve --proxy-config proxy.json",
+    "preview": "ng serve --configuration preview --host 127.0.0.1 --port 4300"
   },
   "dependencies": {
     "@angular/cdk": "^21.0.0",

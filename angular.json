@@ -16,6 +16,13 @@
               "optimization": false,
               "sourceMap": true,
               "outputHashing": "none"
+            },
+            "preview": {
+              "browser": "src/preview/main.ts",
+              "styles": [
+                "src/preview/theme.scss"
+              ],
+              "outputPath": "dist/preview"
             }
           },
           "options": {
@@ -33,6 +40,11 @@
           "builder": "@angular/build:dev-server",
           "options": {
             "buildTarget": "staypilot:build:development"
+          },
+          "configurations": {
+            "preview": {
+              "buildTarget": "staypilot:build:preview"
+            }
           }
         },
         "test": {
