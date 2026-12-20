@@ -8,25 +8,36 @@ async function desk(client: APIRequestContext, login: string) {
     return { 'X-CSRF-TOKEN': token };
   }
   const response = await client.post('/api/v1/session', {
-    headers: await csrf(), form: {login, password: process.env['DEMO_' + login.toUpperCase()]!}
+    headers: await csrf(),
+    form: { login, password: process.env['DEMO_' + login.toUpperCase()]! },
   });
   expect(response.status()).toBe(200);
   const headers = await csrf();
-  return (path: string, data: object) => client.post(hotel + path, {headers, data});
+  return (path: string, data: object) => client.post(hotel + path, { headers, data });
 }
 
-test('H01 two desks compete for one room, then cancellation releases the dates', async ({request, page}) => {
+test('H01 two desks compete for one room, then cancellation releases the dates', async ({
+  request,
+  page,
+}) => {
   const ketan = await desk(request, 'ketan');
   const mohan = await desk(page.request, 'mohan');
   const rooms = await (await request.get(hotel + '/directory')).json();
-  const roomId = rooms.find((r: {number: string}) => r.number === '204').id;
-  const data = { roomId, guestName:'Mira Shah', guests:2, arrival:'2030-01-10',
-    departure:'2030-01-12', arrivalTime:'14:00' };
+  const roomId = rooms.find((r: { number: string }) => r.number === '204').id;
+  const data = {
+    roomId,
+    guestName: 'Mira Shah',
+    guests: 2,
+    arrival: '2030-01-10',
+    departure: '2030-01-12',
+    arrivalTime: '14:00',
+  };
   const attempts = await Promise.all([ketan('/stays', data), mohan('/stays', data)]);
-  expect(attempts.map(r => r.status()).sort()).toEqual([201,409]);
-  const stay = await attempts.find(r => r.status() === 201)!.json();
+  expect(attempts.map((r) => r.status()).sort()).toEqual([201, 409]);
+  const stay = await attempts.find((r) => r.status() === 201)!.json();
   expect(stay.totalPaise).toBe(640000);
-  const cancel = (id: string) => ketan('/stays/' + id + '/cancel', {version:0, reason:'Dates changed'});
+  const cancel = (id: string) =>
+    ketan('/stays/' + id + '/cancel', { version: 0, reason: 'Dates changed' });
   expect((await cancel(stay.id)).status()).toBe(200);
   expect((await cancel(stay.id)).status()).toBe(409);
   const again = await mohan('/stays', data);
@@ -34,69 +45,177 @@ test('H01 two desks compete for one room, then cancellation releases the dates',
   expect((await cancel((await again.json()).id)).status()).toBe(200);
 });
 
-test('owner can review the desk, reserve and cancel at phone width', async ({page}) => {
+test('owner can review the desk, reserve and cancel at phone width', async ({ page }) => {
   await desk(page.request, 'owner');
   await page.goto('/');
   await expect(page.getByText('Garden suite')).toBeVisible();
   if (process.env.CAPTURE_EVIDENCE === 'yes') {
-    await page.screenshot({path:'../private-evidence/SP-04-desk.png', fullPage:true});
+    await page.screenshot({ path: '../private-evidence/SP-04-desk.png', fullPage: true });
   }
-  await page.setViewportSize({width:360, height:800});
-  await page.getByLabel('Guests', {exact:true}).fill('3');
-  await page.getByRole('button', {name:'Find rooms'}).click();
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.getByLabel('Guests', { exact: true }).fill('3');
+  await page.getByRole('button', { name: 'Find rooms' }).click();
   await expect(page.getByText('1 of 3 available')).toBeVisible();
-  const card = page.locator('.card').filter({hasText:'Garden suite'});
-  await card.getByRole('button', {name:'Reserve'}).click();
+  const card = page.locator('.card').filter({ hasText: 'Garden suite' });
+  await card.getByRole('button', { name: 'Reserve' }).click();
   await page.getByLabel('Guest name').fill('Aditya Shah');
   if (process.env.CAPTURE_EVIDENCE === 'yes') {
-    await page.screenshot({path:'../private-evidence/SP-04-mobile.png', fullPage:true});
+    await page.screenshot({ path: '../private-evidence/SP-04-mobile.png', fullPage: true });
   }
   await expect(page.getByText(/Stay total/)).toContainText('5,400');
-  await page.getByRole('button', {name:'Confirm reservation'}).click();
+  await page.getByRole('button', { name: 'Confirm reservation' }).click();
   await expect(page.getByText('Reservation confirmed.')).toBeVisible();
-  const row = page.locator('.stay').filter({hasText:'CONFIRMED'}).filter({hasText:'Aditya Shah'});
+  const row = page
+    .locator('.stay')
+    .filter({ hasText: 'CONFIRMED' })
+    .filter({ hasText: 'Aditya Shah' });
   await expect(row.getByText('Check in')).toBeVisible();
-  await row.getByRole('button', {name:'Cancel'}).click();
+  await row.getByRole('button', { name: 'Cancel' }).click();
   await page.getByLabel('Cancellation reason').fill('Travel postponed');
-  await page.getByRole('button', {name:'Confirm cancellation'}).click();
+  await page.getByRole('button', { name: 'Confirm cancellation' }).click();
   await expect(page.getByText('Reservation cancelled.')).toBeVisible();
-  await expect(card.getByRole('button', {name:'Reserve'})).toBeEnabled();
+  await expect(card.getByRole('button', { name: 'Reserve' })).toBeEnabled();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
-test('desk rejects fractional guests, unknown rooms and staff room edits', async ({request}) => {
+test('desk rejects fractional guests, unknown rooms and staff room edits', async ({ request }) => {
   const reserve = await desk(request, 'ketan');
   const [room] = await (await request.get(hotel + '/directory')).json();
-  const data = {roomId:room.id, guestName:'Mohan Das', guests:1.5, arrival:'2031-05-01',
-    departure:'2031-05-02', arrivalTime:'12:30'};
+  const data = {
+    roomId: room.id,
+    guestName: 'Mohan Das',
+    guests: 1.5,
+    arrival: '2031-05-01',
+    departure: '2031-05-02',
+    arrivalTime: '12:30',
+  };
   const response = await reserve('/stays', data);
   if (response.status() === 201) {
     const stay = await response.json();
-    await reserve('/stays/' + stay.id + '/cancel', {version:0, reason:'Test cleanup'});
+    await reserve('/stays/' + stay.id + '/cancel', { version: 0, reason: 'Test cleanup' });
   }
-  expect([400,422]).toContain(response.status());
-  expect((await reserve('/stays', {...data, guests:1, roomId:'00000000-0000-4000-8000-000000000000'})).status()).toBe(404);
-  const {token} = await (await request.get('/api/v1/csrf')).json();
+  expect([400, 422]).toContain(response.status());
+  expect(
+    (
+      await reserve('/stays', {
+        ...data,
+        guests: 1,
+        roomId: '00000000-0000-4000-8000-000000000000',
+      })
+    ).status(),
+  ).toBe(404);
+  const { token } = await (await request.get('/api/v1/csrf')).json();
   const update = await request.put(hotel + '/rooms/' + room.id, {
-    headers:{'X-CSRF-TOKEN':token}, data:{version:0,capacity:1,ratePaise:150000,readiness:'READY'}
+    headers: { 'X-CSRF-TOKEN': token },
+    data: { version: 0, capacity: 1, ratePaise: 150000, readiness: 'READY' },
   });
   expect(update.status()).toBe(403);
 });
 
-test('owner can update the rate but a stale editor cannot overwrite it', async ({request}) => {
+test('owner can update the rate but a stale editor cannot overwrite it', async ({ request }) => {
   await desk(request, 'owner');
   const route = hotel + '/rooms';
   const url = route + '?arrival=2030-01-10&departure=2030-01-11&guests=1';
-  const room = (await (await request.get(url)).json()).find((r: {number:string}) => r.number === '206');
-  const {token} = await (await request.get('/api/v1/csrf')).json();
-  const edit = (version: number, ratePaise: number) => request.put(route + '/' + room.id, {
-    headers:{'X-CSRF-TOKEN':token}, data:{version, capacity:room.capacity, ratePaise, readiness:room.readiness}
-  });
-  expect((await edit(room.version,-1)).status()).toBe(422);
-  expect((await edit(room.version,room.ratePaise + 50)).status()).toBe(204);
+  const room = (await (await request.get(url)).json()).find(
+    (r: { number: string }) => r.number === '206',
+  );
+  const { token } = await (await request.get('/api/v1/csrf')).json();
+  const edit = (version: number, ratePaise: number) =>
+    request.put(route + '/' + room.id, {
+      headers: { 'X-CSRF-TOKEN': token },
+      data: { version, capacity: room.capacity, ratePaise, readiness: room.readiness },
+    });
+  expect((await edit(room.version, -1)).status()).toBe(422);
+  expect((await edit(room.version, room.ratePaise + 50)).status()).toBe(204);
   try {
-    expect((await edit(room.version,room.ratePaise)).status()).toBe(409);
+    expect((await edit(room.version, room.ratePaise)).status()).toBe(409);
   } finally {
-    expect((await edit(room.version + 1,room.ratePaise)).status()).toBe(204);
+    expect((await edit(room.version + 1, room.ratePaise)).status()).toBe(204);
   }
 });
+
+for (const width of [1366, 360]) {
+  test(`calendar, room readiness and check-in at ${width}px`, async ({ page }) => {
+    test.setTimeout(60000);
+    page.setDefaultTimeout(7000);
+    await page.setViewportSize({ width, height: 850 });
+    await desk(page.request, 'owner');
+    await page.goto('/');
+    const number = width === 360 ? '206' : '204';
+    const name = width === 360 ? 'Mohan Patel' : 'Ketan Desai';
+    const button = (name: string) => page.getByRole('button', { name, exact: true });
+    const card = page.locator('.card').filter({ hasText: 'Room ' + number });
+    const edit = async (state: string) => {
+      await card.getByRole('button', { name: 'Edit' }).click();
+      await page.getByRole('combobox', { name: 'Readiness', exact: true }).selectOption(state);
+      await page.getByLabel('Nightly rate', { exact: false }).fill('3150.50');
+      await button('Save room').click();
+      await expect(card).toBeVisible();
+      await expect(card).toContainText('3,150.50');
+    };
+    await expect(card).toBeVisible();
+    const today = await page.getByLabel('Arrival', { exact: true }).inputValue();
+    const gap = button('Book room ' + number + ' on ' + today);
+    await expect(
+      page.locator('sp-room-calendar .line').first().locator('strong:visible'),
+    ).toHaveCount(width === 360 ? 4 : 8);
+    await button('Next day').click();
+    await expect(gap).toHaveCount(0);
+    await button('Today').click();
+    await expect(gap).toBeEnabled();
+    await page.getByLabel('Search rooms').fill(number);
+    await expect(page.locator('.card')).toHaveCount(1);
+    await page.getByLabel('Filter readiness').selectOption('DIRTY');
+    await expect(page.getByText('No matching rooms.')).toBeVisible();
+    await button('Clear filters').click();
+    await edit('MAINTENANCE');
+    await expect(gap).toBeDisabled();
+    await edit('DIRTY');
+    const book = async (guest: string) => {
+      await gap.click();
+      await page.getByLabel('Guest name').fill(guest);
+      await expect(page.getByText(/Stay total/)).toContainText('3,150.50');
+      await button('Confirm reservation').click();
+      await expect(gap).toHaveCount(0);
+    };
+    await book('Mira Shah');
+    await page.getByRole('button', { name: 'Mira Shah, room ' + number }).click();
+    await button('Cancel').click();
+    await page.getByLabel('Cancellation reason').fill('Dates changed');
+    await button('Confirm cancellation').click();
+    await expect(gap).toBeEnabled();
+    await book(name);
+    const stay = page.locator('.stay').filter({ hasText: name });
+    await expect(stay.getByRole('button', { name: 'Check in' })).toBeDisabled();
+    await edit('READY');
+    await page.getByRole('button', { name: name + ', room ' + number }).click();
+    await button('Check in').click();
+    await button('Confirm check-in').click();
+    await expect(stay).toContainText('CHECKED IN');
+    await page.reload();
+    await expect(stay).toContainText('CHECKED IN');
+    await expect(card).toContainText('Occupied now');
+    await expect(card.getByRole('button', { name: 'Reserve' })).toBeDisabled();
+    await expect(
+      page.locator('sp-room-calendar .occupied').filter({ hasText: name }),
+    ).toBeVisible();
+    const aligned = await page
+      .locator('sp-room-calendar .occupied')
+      .filter({ hasText: name })
+      .evaluate((bar) => {
+        const label = bar.parentElement!.querySelector('strong')!.getBoundingClientRect();
+        const box = bar.getBoundingClientRect();
+        return Math.abs(label.top + label.height / 2 - box.top - box.height / 2) < 2;
+      });
+    expect(aligned, 'Guest bar must align with its room number').toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+    if (process.env.CAPTURE_EVIDENCE === 'yes')
+      await page.screenshot({ path: `../private-evidence/SP-24-${width}.png`, fullPage: true });
+    await button('Surat Riverside').click();
+    await expect(page.getByText('River view twin')).toBeVisible();
+    await expect(gap).toBeEnabled();
+    await expect(stay).toHaveCount(0);
+  });
+}

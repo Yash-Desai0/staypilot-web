@@ -4,20 +4,22 @@ import { Component, OnInit, computed, inject, input, output, signal } from '@ang
 import { FormsModule } from '@angular/forms';
 import { ToastService } from '../feedback/toast.service';
 import { DeskApi, Room, Search, Stay } from './desk-api';
+import { RoomCalendar } from './calendar';
+import { offset, nights } from '../shared/calendar';
 
 export function hotelDate(offset = 0) {
   const now = new Date();
   now.setUTCDate(now.getUTCDate() + offset);
-  return new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Kolkata'}).format(now);
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' }).format(now);
 }
 
-type Panel = 'reserve' | 'edit' | 'cancel' | 'check-in';
+type Panel = 'reserve' | 'edit' | 'cancel' | 'check-in' | 'details';
 
 @Component({
   selector: 'app-desk',
   templateUrl: './desk.html',
   styleUrl: './desk.scss',
-  imports: [FormsModule, CurrencyPipe]
+  imports: [FormsModule, CurrencyPipe, RoomCalendar],
 })
 export class Desk implements OnInit {
   private readonly api = inject(DeskApi);
@@ -29,12 +31,27 @@ export class Desk implements OnInit {
   readonly busy = signal(false);
   readonly stale = signal(false);
   private readonly toast = inject(ToastService);
-  readonly message = signal('');
-  readonly available = computed(() => this.rooms().filter(r => r.available).length);
-  readonly numbers = computed(() => new Map(this.rooms().map(r => [r.id, r.number])));
+  readonly query = signal('');
+  readonly state = signal('');
+  readonly filtered = computed(() => {
+    const text = this.query().trim().toLowerCase();
+    return this.rooms().filter(
+      (room) =>
+        (!this.state() || room.readiness === this.state()) &&
+        (room.number + ' ' + room.label).toLowerCase().includes(text),
+    );
+  });
+  readonly byId = computed(() => new Map(this.rooms().map((room) => [room.id, room])));
+  readonly dayStays = computed(() =>
+    this.stays().filter(
+      (s) => s.arrival <= this.applied.arrival && s.departure >= this.applied.arrival,
+    ),
+  );
+  readonly available = computed(() => this.rooms().filter((r) => r.available).length);
+  readonly numbers = computed(() => new Map(this.rooms().map((r) => [r.id, r.number])));
   readonly today = hotelDate();
-  search: Search = {arrival: this.today, departure: hotelDate(1), guests: 1};
-  applied = {...this.search};
+  search: Search = { arrival: this.today, departure: hotelDate(1), guests: 1 };
+  applied = { ...this.search };
   updated = '';
   panel?: Panel;
   selectedRoom?: Room;
@@ -47,29 +64,55 @@ export class Desk implements OnInit {
   readiness: Room['readiness'] = 'READY';
   private generation = 0;
 
-  ngOnInit() { void this.refresh(); }
+  ngOnInit() {
+    void this.refresh();
+  }
 
   get changed() {
-    return this.search.arrival !== this.applied.arrival || this.search.departure !== this.applied.departure
-      || this.search.guests !== this.applied.guests;
+    return (
+      this.search.arrival !== this.applied.arrival ||
+      this.search.departure !== this.applied.departure ||
+      this.search.guests !== this.applied.guests
+    );
   }
 
   get nights() {
-    return (Date.parse(this.applied.departure) - Date.parse(this.applied.arrival)) / 86400000;
+    return nights(this.applied.arrival, this.applied.departure);
+  }
+
+  async jump(date: string, room?: Room) {
+    if (this.busy() || this.panel || this.changed || this.stale()) return;
+    this.search = { arrival: date, departure: offset(date, 1), guests: this.applied.guests };
+    const loaded = await this.refresh();
+    if (!loaded || !room) return;
+    const current = this.byId().get(room.id);
+    if (current?.available) this.choose(current, 'reserve');
+    else this.toast.show('error', 'That room is no longer available. Choose another night.');
+  }
+
+  canCheckIn(stay: Stay) {
+    const room = this.byId().get(stay.roomId);
+    return (
+      stay.status === 'CONFIRMED' &&
+      stay.arrival === this.today &&
+      room?.readiness === 'READY' &&
+      !room.occupied
+    );
   }
 
   async refresh() {
     const request = ++this.generation;
     this.busy.set(true);
-    const query = {...this.search};
+    const query = { ...this.search };
     try {
-      const {rooms, stays} = await this.api.load(this.hotel(), query);
+      const { rooms, stays } = await this.api.load(this.hotel(), query);
       if (request !== this.generation) return;
       this.applied = query;
       this.rooms.set(rooms);
       this.stays.set(stays);
       this.stale.set(false);
-      this.updated = new Date().toLocaleTimeString('en-IN', {timeZone: 'Asia/Kolkata'});
+      this.updated = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' });
+      return true;
     } catch (e) {
       if (request !== this.generation) return;
       this.stale.set(true);
@@ -88,7 +131,7 @@ export class Desk implements OnInit {
     this.readiness = room.readiness;
   }
 
-  selectStay(stay: Stay, panel: 'cancel' | 'check-in') {
+  selectStay(stay: Stay, panel: 'cancel' | 'check-in' | 'details') {
     this.reset();
     this.selectedStay = stay;
     this.panel = panel;
@@ -100,7 +143,7 @@ export class Desk implements OnInit {
     this.selectedStay = undefined;
     this.guest = '';
     this.reason = '';
-    this.message.set('');
+    this.time = '14:00';
   }
 
   private fail(e: unknown) {
@@ -117,7 +160,7 @@ export class Desk implements OnInit {
   }
 
   async submit() {
-    if (this.busy() || this.changed || this.stale()) return;
+    if (this.busy() || this.changed || this.stale() || this.panel === 'details') return;
     const room = this.selectedRoom;
     const stay = this.selectedStay;
     const action = this.panel;
@@ -125,17 +168,32 @@ export class Desk implements OnInit {
     this.writing.emit(true);
     try {
       if (room && action === 'reserve') {
-        await this.api.create(this.hotel(), {...this.applied, roomId: room.id,
-          guestName: this.guest.trim(), arrivalTime: this.time});
+        await this.api.create(this.hotel(), {
+          ...this.applied,
+          roomId: room.id,
+          guestName: this.guest.trim(),
+          arrivalTime: this.time,
+        });
       } else if (room && action === 'edit') {
-        await this.api.edit(this.hotel(), room, {version:room.version, capacity:this.capacity,
-          ratePaise:Math.round(this.rate * 100), readiness:this.readiness});
+        await this.api.edit(this.hotel(), room, {
+          version: room.version,
+          capacity: this.capacity,
+          ratePaise: Math.round(this.rate * 100),
+          readiness: this.readiness,
+        });
       } else if (stay && (action === 'cancel' || action === 'check-in')) {
         await this.api.change(this.hotel(), stay, action, this.reason.trim());
       } else return;
       this.reset();
-      this.message.set({reserve:'Reservation confirmed.', edit:'Room updated.',
-        cancel:'Reservation cancelled.', 'check-in':'Guest checked in.'}[action]);
+      this.toast.show(
+        'success',
+        {
+          reserve: 'Reservation confirmed.',
+          edit: 'Room updated.',
+          cancel: 'Reservation cancelled.',
+          'check-in': 'Guest checked in.',
+        }[action],
+      );
       await this.refresh();
     } catch (e) {
       this.fail(e);

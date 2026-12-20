@@ -11,6 +11,4 @@ export function money(paise: number) {
     (remainder ? '.' + String(remainder).padStart(2, '0') : '')
   );
 }
-export function nights(from: string, to: string) {
-  return (Date.parse(to) - Date.parse(from)) / 86400000;
-}
+export { nights } from '../../shared/calendar';

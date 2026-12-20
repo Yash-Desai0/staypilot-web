@@ -1,0 +1,63 @@
+<div class="toolbar">
+  <h2>Reservation calendar</h2>
+  <div>
+    <button
+      aria-label="Previous day"
+      (click)="move(-1)"
+      [disabled]="disabled() || start() <= '1900-01-01'"
+    >
+      ‹
+    </button>
+    <button (click)="jump.emit(today())" [disabled]="disabled()">Today</button>
+    <button
+      aria-label="Next day"
+      (click)="move(1)"
+      [disabled]="disabled() || start() >= '9999-12-24'"
+    >
+      ›
+    </button>
+  </div>
+</div>
+<div class="line">
+  <strong>Room</strong>
+  @for(date of dates();track date;let i=$index){
+  <strong [class.extra]="i>=3" [class.today]="date===today()"
+    >{{date | date:'EEE'}}<br />{{date|date:'d MMM'}}</strong
+  >
+  }
+</div>
+@for(row of rows();track row.room.id){
+<div class="line">
+  <strong>{{row.room.number}}</strong>
+  @for(gap of row.gaps;track gap.date){
+  <button
+    class="gap"
+    [class.extra]="gap.column>4"
+    [style.grid-column]="gap.column"
+    [disabled]="disabled() || gap.date<today() || row.room.readiness==='MAINTENANCE' || row.room.capacity<guests()"
+    [attr.aria-label]="'Book room '+row.room.number+' on '+gap.date"
+    (click)="book.emit({room:row.room,date:gap.date})"
+  >
+    +
+  </button>
+  } @for(bar of row.bars;track bar.stay.id){
+  <button
+    class="bar"
+    [class.extra]="bar.column>4"
+    [class.occupied]="bar.stay.status==='CHECKED_IN'"
+    [style.grid-column-start]="bar.column"
+    [style.--span]="bar.span"
+    [style.--short]="bar.span>5-bar.column ? 5-bar.column : bar.span"
+    [disabled]="disabled()"
+    [attr.aria-label]="bar.stay.guestName+', room '+row.room.number+', '+bar.stay.arrival+' to '+bar.stay.departure"
+    [title]="bar.stay.guestName"
+    (click)="inspect.emit(bar.stay)"
+  >
+    {{bar.stay.guestName}}
+  </button>
+  }
+</div>
+}
+<p>
+  <b>Confirmed</b> · <b class="green">In house</b> · Select a guest for details or + for one night.
+</p>

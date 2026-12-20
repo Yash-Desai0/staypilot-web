@@ -49,7 +49,7 @@ export class DeskApi {
           timeout: 8000,
         }),
         stays: this.http.get<Stay[]>(base + '/stays', {
-          params: { date: search.arrival },
+          params: { date: search.arrival, days: 7 },
           timeout: 8000,
         }),
       }),
