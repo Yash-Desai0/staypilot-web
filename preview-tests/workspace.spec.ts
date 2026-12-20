@@ -34,7 +34,10 @@ test('fuzzy search, combined filters, and confirmed cancellation', async ({ page
   await page.getByRole('button', { name: 'Apply filters' }).click();
   await expect(page.locator('.ag-row')).toHaveCount(3);
   await page.getByRole('button', { name: 'Cancel', exact: true }).first().click();
+  const cancellation = page.locator('sp-action-dialog dialog');
+  await expect(cancellation).toBeVisible();
   await page.keyboard.press('Escape');
+  await expect(cancellation).toBeHidden();
   await expect(page.getByRole('button', { name: 'Cancel', exact: true })).toHaveCount(3);
   await page.getByRole('button', { name: 'Cancel', exact: true }).first().click();
   await page.getByLabel('Reason').fill('Guest requested cancellation');
