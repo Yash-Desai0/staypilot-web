@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText('Today’s stays')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Today’s stays' })).toBeVisible();
 });
 test('payment, checkout, mobile cleaning and hotel isolation', async ({ page }) => {
   const button = (name: string) => page.getByRole('button', { name, exact: true }).first().click();
@@ -23,7 +23,7 @@ test('payment, checkout, mobile cleaning and hotel isolation', async ({ page }) 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 test('create, check in, then reject overpayment', async ({ page }) => {
-  await page.getByText('＋ New reservation').click();
+  await page.getByRole('button', { name: 'New reservation' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Guest name').fill('Mohan Patel');
   await dialog.getByLabel('Available rooms').selectOption({ label: '304 · Classic · ₹2,500 / night' });

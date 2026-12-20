@@ -8,7 +8,7 @@ for (const width of [360, 768, 1366]) {
       if (req.url().includes('/api/')) requests.push(req.url());
     });
     await page.goto('/');
-    await expect(page.getByText('Today’s stays')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Today’s stays' })).toBeVisible();
     for (const title of [
       'Overview',
       'Reservations',
@@ -25,13 +25,13 @@ for (const width of [360, 768, 1366]) {
         .click();
       if (title === 'Reservations' && width > 850)
         await expect(page.locator('.ag-row').first()).toBeVisible();
-      await expect(page.locator('h1')).toContainText(title === 'Overview' ? 'Good afternoon' : title);
+      await expect(page.locator('h1')).toContainText(title);
       expect(await page.evaluate(() => document.documentElement.scrollWidth), title).toBeLessThanOrEqual(
         width,
       );
       if (process.env.CAPTURE_PREVIEW) {
         await page.screenshot({
-          path: '../.tools/sp13-' + width + '-' + title + '.png',
+          path: '../.tools/sp18-' + width + '-' + title + '.png',
           fullPage: true,
         });
       }
@@ -42,8 +42,10 @@ for (const width of [360, 768, 1366]) {
 test('room board filters live statuses and resets', async ({ page }) => {
   await page.goto('/');
   await page.locator('.tiles').getByText('103').click();
-  await expect(page.getByRole('combobox', { name: 'Room status' })).toHaveValue('Needs cleaning');
+  await expect(page.getByRole('button', { name: 'Remove Room status filter' })).toContainText(
+    'Needs cleaning',
+  );
   await expect(page.locator('.grid .panel')).toHaveCount(2);
-  await page.getByText('Show all rooms').click();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(page.locator('.grid .panel')).toHaveCount(12);
 });

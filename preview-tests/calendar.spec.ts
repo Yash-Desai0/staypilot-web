@@ -17,7 +17,9 @@ for (const width of [360, 1366]) {
     await button('Next dates').click();
     await button('Previous dates').click();
     await button('Today').click();
+    await page.getByRole('button', { name: 'Filters', exact: true }).click();
     await page.getByLabel('Room type').selectOption('Classic');
+    await page.getByRole('button', { name: 'Apply filters' }).click();
     await expect(page.locator('.number')).toHaveCount(6);
     await button('Book room 304 on 2026-12-22').click();
     const modal = page.getByRole('dialog');
@@ -40,7 +42,9 @@ test('owner updates rate without repricing an existing stay, protects booked roo
   page,
 }) => {
   await page.goto('/rooms');
+  await page.getByRole('button', { name: 'Filters', exact: true }).click();
   await page.getByLabel('Room number').fill('102');
+  await page.getByRole('button', { name: 'Apply filters' }).click();
   await expect(page.locator('.grid .panel')).toHaveCount(1);
   await page.getByRole('button', { name: 'Edit room 102' }).click();
   const modal = page.getByRole('dialog');
@@ -51,6 +55,10 @@ test('owner updates rate without repricing an existing stay, protects booked roo
   await expect(modal.getByRole('alert')).toContainText('blocked');
   await modal.getByLabel('Readiness').selectOption('Ready');
   await modal.getByText('Save changes').click();
+  await page
+    .locator('[role=alertdialog][aria-modal=true]')
+    .getByText('Save changes', { exact: true })
+    .click();
   await expect(page.locator('.grid')).toContainText('₹5,199.95');
   await page.getByText('Reservations', { exact: true }).click();
   await page.getByRole('button', { name: 'Calendar', exact: true }).click();
@@ -61,8 +69,10 @@ test('owner updates rate without repricing an existing stay, protects booked roo
 });
 test('maintenance, filter reset, history and receptionist permissions', async ({ page }) => {
   await page.goto('/rooms');
+  await page.getByRole('button', { name: 'Filters', exact: true }).click();
   await page.getByLabel('Room type').selectOption('Classic');
-  await page.getByText('Show all rooms').click();
+  await page.getByRole('button', { name: 'Apply filters' }).click();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(page.locator('.grid .panel')).toHaveCount(12);
   if (process.env.CAPTURE_PREVIEW)
     await page.screenshot({ path: '../.tools/sp14-rooms.png', fullPage: true });
@@ -70,6 +80,10 @@ test('maintenance, filter reset, history and receptionist permissions', async ({
   await page.getByRole('dialog').getByLabel('Readiness').selectOption('Maintenance');
   await page.getByLabel('Reason for change').fill('Bathroom repair');
   await page.getByText('Save changes').click();
+  await page
+    .locator('[role=alertdialog][aria-modal=true]')
+    .getByText('Save changes', { exact: true })
+    .click();
   await page.getByText('Activity', { exact: true }).click();
   await expect(page.getByText(/Bathroom repair/)).toBeVisible();
   await page.getByRole('button', { name: 'User profile' }).click();
@@ -98,6 +112,10 @@ test('phone editor validates rate and updates housekeeping without exposing pric
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await rate.fill('2750.50');
   await dialog.getByText('Save changes').click();
+  await page
+    .locator('[role=alertdialog][aria-modal=true]')
+    .getByText('Save changes', { exact: true })
+    .click();
   await expect(dialog).toBeHidden();
   await page.getByRole('button', { name: 'User profile' }).click();
   await page.getByLabel('Preview role').selectOption('Housekeeping');
