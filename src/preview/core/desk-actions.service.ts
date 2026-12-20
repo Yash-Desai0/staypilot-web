@@ -1,3 +1,6 @@
+import { HandoverService } from './handover.service';
+import { ClosedShift } from '../models/handover';
+import { difference } from '../utils/handover';
 import { BillingService } from './billing.service';
 import { Method } from '../models/billing';
 import { parsePaise } from '../utils/billing';
@@ -28,7 +31,21 @@ export class DeskActions {
   from = day;
   to = tomorrow;
   time = '16:00';
-  amount: number | null = null;
+  private handover = inject(HandoverService);
+  private ticket = this.handover.ticket();
+  recount?: ClosedShift;
+  countText = '';
+  get expected() {
+    return this.recount?.expected ?? this.store.drawer;
+  }
+  get variance() {
+    const n = parsePaise(this.countText);
+    return Number.isSafeInteger(n) ? difference(this.expected, n) : '';
+  }
+  openRecount(shift: ClosedShift) {
+    this.open('Owner recount');
+    this.recount = shift;
+  }
   reason = '';
   method: Method = 'Cash';
   private billing = inject(BillingService);
@@ -81,7 +98,9 @@ export class DeskActions {
     this.to = tomorrow;
     this.guests = 1;
     this.time = '16:00';
-    this.amount = s ? s.due / 100 : null;
+    this.ticket = this.handover.ticket();
+    this.recount = undefined;
+    this.countText = '';
     this.visible.set(true);
   }
 
@@ -105,14 +124,14 @@ export class DeskActions {
     this.selected = undefined;
     this.room = undefined;
     this.guest = this.error = this.action = this.reason = '';
-    this.amount = null;
+    this.countText = '';
     this.method = 'Cash';
   }
   submit() {
     const d = this.store.data,
       s = this.selected,
       r = this.room;
-    const value = Math.round((this.amount ?? 0) * 100);
+
     const fail = (text: string) => {
       this.error = text;
     };
@@ -130,6 +149,7 @@ export class DeskActions {
         )
           return fail('Check the name, stay dates, guest count and available room.');
         d.stays.unshift({
+          id: crypto.randomUUID(),
           name: this.guest.trim(),
           guests: this.guests,
           room: r,
@@ -175,37 +195,17 @@ export class DeskActions {
         message = 'Checked out · ' + s.name + ' · Cleaning requested for ' + s.room.number;
         break;
       case 'Owner recount':
-        if (!this.store.owner || value !== d.expected || !this.reason.trim())
-          return fail('Enter the matching amount and a reason.');
-        d.recounted = true;
-        message = 'Recount matched · ' + money(value) + ' · ' + this.reason + ' · Review carry-forward';
-        break;
-      case 'Close shift':
-        if (this.amount === null || !Number.isSafeInteger(value) || value < 0)
-          return fail('Enter the cash counted.');
-        d.snapshot = [
-          ...this.store.active
-            .filter((x) => x.due)
-            .map((stay) => ({
-              stay,
-              label: stay.name + ' · guest balance',
-              before: money(stay.due),
-              ack: '',
-            })),
-          ...this.store.tasks.map((room) => ({
-            room,
-            label: 'Room ' + room.number + ' · cleaning',
-            before: 'Dirty',
-            ack: '',
-          })),
-        ];
-        d.expected = this.store.drawer;
-        d.counted = d.opening = value;
-        d.cash = 0;
-        d.shift++;
-        d.recounted = false;
-        message = 'Shift closed · Counted ' + money(value) + ' · Expected ' + money(d.expected);
-        break;
+      case 'Close shift': {
+        if (this.action === 'Owner recount' && !this.recount) return fail('Select a closed shift.');
+        const error = this.handover.submit(
+          this.ticket,
+          parsePaise(this.countText),
+          this.recount,
+          this.reason,
+        );
+        if (error) return fail(error);
+        return this.dismiss();
+      }
     }
     this.store.record(message);
     this.dismiss();

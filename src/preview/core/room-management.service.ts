@@ -53,7 +53,7 @@ export class RoomManagement {
       ' · ' +
       reason.trim();
     room.rate = paise;
-    room.dirty = state === 'Needs cleaning';
+    this.store.setDirty(room, state === 'Needs cleaning');
     room.maintenance = state === 'Maintenance';
     this.store.record(message);
     return '';

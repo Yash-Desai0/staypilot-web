@@ -118,21 +118,27 @@
         <em>Sample payment only. No money will be transferred.</em>
       }
       @if (["Close shift", "Owner recount"].includes(a.action)) {
-        @if (a.action === "Close shift") {
+        <p>Expected {{ a.expected | inr }}</p>
+        @if (a.recount) {
           <p>
-            Expected {{ money(store.drawer) }}. This starts a new shift and replaces the previous
-            comparison in this preview.
+            Shift {{ a.recount.number }} · A matching recount keeps the original count and opening cash
+            unchanged.
+          </p>
+        } @else {
+          <p>
+            Close shift {{ store.data.shift }} and carry the counted cash into the next shift. The saved
+            handover cannot be edited.
           </p>
         }
         <label
           >Cash counted (₹)<input
             spInput
-            type="number"
             required
-            min="0"
-            step="0.01"
-            [(ngModel)]="a.amount"
+            inputmode="decimal"
+            autocomplete="off"
+            [(ngModel)]="a.countText"
         /></label>
+        <strong aria-live="polite">{{ a.variance }}</strong>
       }
       @if (a.method === "UPI" || a.action === "Cancel reservation" || a.action === "Owner recount") {
         <label

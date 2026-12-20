@@ -1,3 +1,5 @@
+import { balance, cleaning, freezeShift } from '../utils/handover';
+import { review } from '../models/handover';
 import { initialReceipts } from '../utils/billing';
 import { Room, Stay } from '../models/hotel';
 import { money, nights } from '../utils/stay';
@@ -42,6 +44,7 @@ export function seed(site: number) {
       to = [0, 4].includes(i) ? day : tomorrow;
     const total = rooms[i].rate * nights(from, to);
     stays.push({
+      id: String(i),
       name,
       room: rooms[i],
       from,
@@ -53,25 +56,23 @@ export function seed(site: number) {
       status: arriving ? 'Confirmed' : 'In house',
     });
   });
-  const task = (room: Room) => ({
-    label: 'Room ' + room.number + ' · cleaning',
-    before: 'Dirty',
-    room,
-    ack: '',
+  const previous = freezeShift({
+    number: 1,
+    actor: 'Receptionist',
+    time: '08:00',
+    expected: 800000,
+    counted: 780000,
+    items: [balance(stays[4], rooms[4].rate), ...rooms.filter((r) => r.dirty).map(cleaning)],
   });
-  const snapshot = [
-    { label: names[4] + ' · guest balance', before: money(rooms[4].rate), stay: stays[4], ack: '' },
-    ...rooms.filter((r) => r.dirty).map(task),
-  ] as { label: string; before: string; stay?: Stay; room?: Room; ack: string }[];
   return {
     rooms,
     stays,
-    snapshot,
-    expected: 800000,
-    counted: 780000,
+    history: [previous],
+    reviews: new Map([[1, review()]]),
+    resolved: new Map<string, string>(),
     opening: 780000,
     cash: rooms[4].rate,
-    recounted: false,
+
     shift: 2,
     log: [
       'Cash received · ' + names[4] + ' · ' + money(rooms[4].rate),

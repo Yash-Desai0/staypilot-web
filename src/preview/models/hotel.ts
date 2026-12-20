@@ -1,5 +1,6 @@
 export interface Room {
   number: number;
+  cycle?: number;
   type: string;
   capacity: number;
   rate: number;
@@ -7,6 +8,7 @@ export interface Room {
   maintenance: boolean;
 }
 export type Stay = {
+  id: string;
   room: Room;
   name: string;
   from: string;

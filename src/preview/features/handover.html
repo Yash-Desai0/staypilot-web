@@ -1,42 +1,92 @@
-<section class="panel">
-  <h2>Shift {{ store.data.shift }} · Current drawer {{ money(store.drawer) }}</h2>
-  <p>Opening {{ money(store.data.opening) }} + cash received {{ money(store.data.cash) }}</p>
+@let vm = comparison();
+@let shift = vm.shift;
+<section class="panel drawer">
+  <div>
+    <small>Open · Shift {{ store.data.shift }}</small>
+    <h2>Cash drawer</h2>
+  </div>
+  <div>
+    Opening<strong>{{ store.data.opening | inr }}</strong>
+  </div>
+  <div>
+    Cash received<strong>{{ store.data.cash | inr }}</strong>
+  </div>
+  <div>
+    Expected now<strong>{{ store.drawer | inr }}</strong>
+  </div>
 </section>
-<section class="panel">
-  <h2>Previous shift · Cash count</h2>
-  <p>Expected {{ money(store.data.expected) }} · Counted {{ money(store.data.counted) }}</p>
-  @if (store.shortage) {
-    <span class="badge amber">{{ money(store.shortage) }} difference</span>
-    @if (store.owner) {
-      <button spButton (click)="actions.open('Owner recount')">Owner recount</button>
+<div class="line picker">
+  <h2>Handover review</h2>
+  <select
+    aria-label="Closed shift"
+    #picker
+    (change)="selected.set(store.data.history[+picker.value - 1])"
+  >
+    @for (entry of store.data.history; track entry) {
+      <option [value]="$index + 1" [selected]="entry === shift">
+        Shift {{ entry.number }} {{ $first ? "· Latest" : "" }}
+      </option>
     }
-  } @else {
-    <p>{{ store.data.recounted ? "Recount matched · Review carry-forward" : "Balanced" }}</p>
+  </select>
+</div>
+<section class="panel count">
+  <div>
+    <small>Closed by {{ shift.actor }} · {{ shift.time }} IST</small>
+    <p>Expected {{ shift.expected | inr }} · Counted {{ shift.counted | inr }}</p>
+    @if (vm.review.recount) {
+      <em>Review carry-forward · {{ vm.review.recount }}</em>
+    }
+  </div>
+  <span class="badge" [class.amber]="shift.expected !== shift.counted && !vm.review.recount">{{
+    vm.review.recount ? "Recount matched" : vm.variance
+  }}</span>
+  @if (store.owner && shift.expected !== shift.counted && !vm.review.recount) {
+    <button spButton icon="refresh" (click)="actions.openRecount(shift)">Owner recount</button>
   }
 </section>
-<section class="panel">
-  <h2>At handover → Now</h2>
-  @for (item of items; track item) {
-    <div class="line">
-      <strong>{{ item.label }}</strong><span
-        >{{ item.before }} →
-        {{
-          item.stay
-            ? item.stay.due
-              ? money(item.stay.due)
-              : "Settled"
-            : item.room?.dirty
-              ? "Dirty"
-              : "Ready"
-        }}</span
-      >
-      @if (item.ack) {
-        <span>{{ item.ack }}</span>
-      } @else {
-        <button spButton (click)="store.acknowledge(item)">Acknowledge</button>
-      }
-    </div>
-  } @empty {
-    <p>No matching handover items.</p>
-  }
-</section>
+<div class="columns">
+  <section class="panel">
+    <h2>At handover → Now</h2>
+    <p>Marking an item seen leaves its status unchanged.</p>
+    @for (row of vm.rows; track row.item.id) {
+      <div class="task">
+        <span
+          class="pi"
+          [class.pi-wallet]="row.item.type === 'Balance'"
+          [class.pi-sparkles]="row.item.type === 'Cleaning'"
+        ></span>
+        <div>
+          <strong>{{ row.item.label }}</strong>
+          <div class="progress" [class.done]="row.closed">{{ row.item.before }} → {{ row.now }}</div>
+          @if (row.proof) {
+            <em>{{ row.proof }}</em>
+          }
+        </div>
+        @if (row.seen) {
+          <small>{{ row.seen }}</small>
+        } @else {
+          <button spButton icon="check" (click)="service.acknowledge(shift, row.item)">
+            Acknowledge
+          </button>
+        }
+      </div>
+    } @empty {
+      <p>No matching handover items.</p>
+    }
+  </section>
+  <section class="panel">
+    <h2>New since shift {{ shift.number }}</h2>
+    <p>Open items outside the saved handover.</p>
+    @for (row of vm.added; track row.id) {
+      <div class="task">
+        <div>
+          <em>{{ row.type }}</em
+          ><strong>{{ row.label }}</strong>
+        </div>
+        <b>{{ row.before }}</b>
+      </div>
+    } @empty {
+      <p>No matching new items.</p>
+    }
+  </section>
+</div>

@@ -1,3 +1,4 @@
+import { cleaning, clock } from '../utils/handover';
 import { Injectable, signal } from '@angular/core';
 import { day, locations, roles, seed } from '../data/fixtures';
 import { Room } from '../models/hotel';
@@ -41,7 +42,8 @@ export class HotelStore {
     return this.data.opening + this.data.cash;
   }
   get shortage() {
-    return this.data.recounted ? 0 : this.data.expected - this.data.counted;
+    const last = this.data.history[0];
+    return this.data.reviews.get(last.number)?.recount ? 0 : last.expected - last.counted;
   }
   shortStatus(state: string) {
     if (state === 'Needs cleaning') return 'Cleaning';
@@ -64,17 +66,20 @@ export class HotelStore {
     this.notice = message;
     this.data.log.unshift(message + ' · ' + this.role);
   }
+  setDirty(r: Room, dirty: boolean) {
+    if (r.dirty && !dirty) {
+      this.data.resolved.set(cleaning(r).id, this.role + ' · ' + clock());
+      r.cycle = (r.cycle ?? 0) + 1;
+    }
+    r.dirty = dirty;
+  }
   clean(r: Room) {
-    r.dirty = false;
+    this.setDirty(r, false);
     this.record('Room ' + r.number + ' marked ready');
   }
 
   reset() {
     this.sites = [seed(0), seed(1)];
     this.revision.update((n) => n + 1);
-  }
-  acknowledge(item: { label: string; ack: string }) {
-    item.ack = 'Seen by ' + this.role;
-    this.record('Acknowledged · ' + item.label);
   }
 }

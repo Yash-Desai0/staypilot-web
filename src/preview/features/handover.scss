@@ -1,0 +1,109 @@
+.drawer,
+.count,
+.task {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.drawer {
+  background: #143354;
+  color: #dbeafe;
+  display: grid;
+  grid-template-columns: 1.2fr repeat(3, 1fr);
+  font-size: 13px;
+}
+.drawer small {
+  color: #bfdbfe;
+}
+.drawer strong,
+.drawer h2 {
+  display: block;
+  margin: 5px 0 0;
+  font-size: 19px;
+  color: white;
+}
+.drawer div:last-child strong {
+  color: #67e8cb;
+}
+.picker {
+  margin: 18px 0 10px;
+}
+.picker select {
+  max-width: 48%;
+  min-width: 0;
+}
+.count > div,
+.task > div {
+  flex: 1;
+  min-width: 140px;
+}
+.count p {
+  color: var(--ink);
+  font-weight: 600;
+  margin: 5px 0;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.columns .panel {
+  margin-top: 0;
+}
+.task {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  font-size: 14px;
+}
+.task:last-child {
+  padding-bottom: 0;
+}
+.task .pi {
+  padding: 10px;
+  border-radius: 10px;
+  background: #edf4ff;
+  color: #2259bb;
+}
+.progress,
+.task b {
+  color: #994509;
+  margin-top: 4px;
+}
+.done {
+  color: #047857;
+}
+@media (max-width: 950px) {
+  .columns {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .drawer {
+    grid-template-columns: 1fr 1fr;
+  }
+  .drawer strong,
+  .drawer h2 {
+    font-size: 16px;
+  }
+}
+@media (max-width: 520px) {
+  .task .pi {
+    display: none;
+  }
+  .count > div {
+    flex-basis: 100%;
+  }
+  .picker h2 {
+    font-size: 16px;
+  }
+  .task,
+  .count {
+    gap: 9px;
+  }
+  .task button {
+    font-size: 12px;
+    padding: 8px;
+  }
+}

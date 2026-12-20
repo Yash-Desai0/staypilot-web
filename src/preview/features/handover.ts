@@ -1,23 +1,58 @@
+import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { FiltersService } from '../core/filters.service';
-import { Component, inject } from '@angular/core';
 import { HotelStore } from '../core/hotel.store';
-
 import { DeskActions } from '../core/desk-actions.service';
+import { HandoverService } from '../core/handover.service';
 import { Button } from '../shared/button';
-import { money } from '../utils/stay';
-@Component({ selector: 'sp-handover', imports: [Button], templateUrl: './handover.html' })
+import { MoneyPipe } from '../shared/money.pipe';
+import { difference, tasks } from '../utils/handover';
+import { ClosedShift, ShiftItem } from '../models/handover';
+@Component({
+  selector: 'sp-handover',
+  imports: [Button, MoneyPipe],
+  templateUrl: './handover.html',
+  styleUrl: './handover.scss',
+})
 export class Handover {
-  private filters = inject(FiltersService);
-  get items() {
-    const f = this.filters.read('Shift handover');
-    return this.store.data.snapshot.filter(
-      (row) =>
-        (!f.item || Boolean(row.stay) === (f.item === 'Balance')) &&
-        (!f.seen || Boolean(row.ack) === (f.seen === 'Seen')),
-    );
-  }
-
   readonly store = inject(HotelStore);
   readonly actions = inject(DeskActions);
-  readonly money = money;
+  readonly service = inject(HandoverService);
+  private filters = inject(FiltersService);
+  readonly selected = linkedSignal({
+    source: computed(() => {
+      this.store.revision();
+      return this.store.data.history[0];
+    }),
+    computation: (latest: ClosedShift) => latest,
+  });
+  readonly comparison = computed(() => {
+    this.store.revision();
+    const data = this.store.data,
+      choice = this.selected();
+    const shift = choice && data.history.includes(choice) ? choice : data.history[0];
+    const review = data.reviews.get(shift.number)!;
+    const live = new Map(tasks(this.store.active, this.store.tasks).map((row) => [row.id, row]));
+    const f = this.filters.read('Shift handover');
+    const match = (row: ShiftItem) => !f.item || f.item === row.type;
+    const payments = new Map(
+      data.receipts.filter((r) => !r.balance).map((r) => ['stay-' + r.stay.id, r.id]),
+    );
+    const items = shift.items.map((item) => {
+      const now = live.get(item.id);
+      live.delete(item.id);
+      const result = item.type === 'Balance' ? 'Settled' : 'Ready';
+      return {
+        item,
+        now: now?.before ?? result,
+        closed: !now,
+        proof: now ? '' : (payments.get(item.id) ?? data.resolved.get(item.id)),
+        seen: review.seen.get(item.id),
+      };
+    });
+    const rows = items.filter(
+      (row) => match(row.item) && (!f.seen || Boolean(row.seen) === (f.seen === 'Seen')),
+    );
+    const added = f.seen ? [] : [...live.values()].filter(match);
+    return { shift, review, rows, added, variance: difference(shift.expected, shift.counted) };
+  });
 }
