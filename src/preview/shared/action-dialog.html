@@ -17,7 +17,7 @@
             type="date"
             [min]="day"
             [(ngModel)]="a.from"
-            (change)="a.room = undefined"
+            (change)="a.keepAvailableRoom()"
         /></label>
         <label
           >Departure<input
@@ -26,7 +26,7 @@
             type="date"
             [min]="a.from"
             [(ngModel)]="a.to"
-            (change)="a.room = undefined"
+            (change)="a.keepAvailableRoom()"
         /></label>
       </div>
       <div class="pair">
@@ -38,7 +38,7 @@
             max="4"
             required
             [(ngModel)]="a.guests"
-            (change)="a.room = undefined"
+            (change)="a.keepAvailableRoom()"
         /></label>
         <label>Arrival time<input spInput type="time" required [(ngModel)]="a.time" /></label>
       </div>

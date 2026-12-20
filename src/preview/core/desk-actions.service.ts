@@ -1,3 +1,4 @@
+import { overlaps } from '../utils/calendar';
 import { inject, Injectable, signal } from '@angular/core';
 import { Action, Room, Stay } from '../models/hotel';
 import { day, tomorrow } from '../data/fixtures';
@@ -29,14 +30,11 @@ export class DeskActions {
       (r) =>
         !r.maintenance &&
         r.capacity >= this.guests &&
-        !this.store.data.stays.some(
-          (s) =>
-            s.room === r &&
-            ['In house', 'Confirmed'].includes(s.status) &&
-            s.from < this.to &&
-            s.to > this.from,
-        ),
+        !this.store.data.stays.some((s) => s.room === r && overlaps(s, this.from, this.to)),
     );
+  }
+  keepAvailableRoom() {
+    if (this.room && !this.available.includes(this.room)) this.room = undefined;
   }
   get total() {
     return this.room ? this.room.rate * nights(this.from, this.to) : 0;

@@ -1,8 +1,15 @@
 @if (nav.page === "Rooms") {
   <div class="filters line">
+    <input
+      spInput
+      aria-label="Room number"
+      placeholder="Search room number"
+      inputmode="numeric"
+      [(ngModel)]="query"
+    /><sp-room-type [rooms]="store.data.rooms" [(type)]="type" />
     <label
       >Room status
-      <select [(ngModel)]="store.roomFilter">
+      <select aria-label="Room status" [(ngModel)]="store.roomFilter">
         @for (
           state of ["All", "Occupied", "Available", "Reserved", "Needs cleaning", "Maintenance"];
           track state
@@ -11,28 +18,50 @@
         }
       </select>
     </label>
-    <button spButton class="plain" (click)="store.roomFilter = 'All'">Show all rooms</button>
+    <button spButton class="plain" (click)="clear()">Show all rooms</button>
   </div>
 }
 <div class="grid">
-  @for (r of nav.page === "Rooms" ? store.filteredRooms : store.tasks; track r) {
+  @for (r of nav.page === "Rooms" ? rooms : store.tasks; track r) {
     <section class="panel">
       <div class="line">
         <h2>Room {{ r.number }}</h2>
         <span class="badge" [attr.data-state]="store.status(r)">{{ store.status(r) }}</span>
       </div>
-      <p>{{ r.type }} {{ store.next(r) ? " · Arrival " + store.next(r) : "" }}</p>
-      @if (!store.cleaner) {
-        <p>{{ r.capacity }} guests · {{ r.rate | inr }} / night</p>
+      <div class="meta">
+        <span class="pi pi-building" aria-hidden="true"></span>{{ r.type }}
+        <span class="pi pi-users" aria-hidden="true"></span>{{ r.capacity }} guests
+      </div>
+      @if (store.next(r)) {
+        <p>Arrival at {{ store.next(r) }}</p>
       }
-      @if (r.dirty && store.role !== "Receptionist") {
-        <button spButton (click)="actions.ready(r)">Mark ready</button>
-      }
-      @if (store.status(r) === "Available") {
-        <button spButton (click)="actions.open('New reservation', undefined, r)">Reserve</button>
-      }
+      <div class="bottom">
+        @if (!store.cleaner) {
+          <div class="price">
+            <strong>{{ r.rate | inr }}</strong
+            ><small> / night</small>
+          </div>
+        }
+        @if (r.dirty && store.role !== "Receptionist") {
+          <button spButton (click)="actions.ready(r)">Mark ready</button>
+        }
+        @if (store.status(r) === "Available") {
+          <button spButton (click)="actions.open('New reservation', undefined, r)">Reserve</button>
+        }
+        @if (store.owner && nav.page === "Rooms") {
+          <button
+            spButton
+            class="edit"
+            icon="pencil"
+            [label]="'Edit room ' + r.number"
+            (click)="editor.open(r)"
+          ></button>
+        }
+      </div>
     </section>
   } @empty {
     <p>{{ store.cleaner ? "No rooms waiting for cleaning." : "No matching rooms." }}</p>
   }
 </div>
+
+<sp-room-editor #editor />

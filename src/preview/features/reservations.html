@@ -1,22 +1,36 @@
 <section class="panel">
-  <div class="line filters">
-    <input spInput aria-label="Search" placeholder="Guest or room" [(ngModel)]="query" />
-    <select aria-label="Status" [(ngModel)]="filter">
-      @for (f of ["All", "Confirmed", "In house", "Checked out", "Cancelled"]; track f) {
-        <option>{{ f }}</option>
-      }
-    </select>
-    <input spInput aria-label="Arrival date" type="date" [(ngModel)]="arrival" />
-    <button spButton label="Clear filters" icon="filter-slash" (click)="clear()"></button>
-    <span aria-live="polite">{{ rows().length }} stays</span>
+  <div class="line" style="margin-bottom: 14px">
+    <div role="group" aria-label="Reservation view" class="switcher">
+      <button spButton icon="list" [attr.aria-pressed]="!calendar()" (click)="calendar.set(false)">
+        List
+      </button>
+      <button spButton icon="calendar" [attr.aria-pressed]="calendar()" (click)="calendar.set(true)">
+        Calendar
+      </button>
+    </div>
   </div>
-  @if (mobile()) {
-    <sp-stays [items]="rows()" />
+  @if (calendar()) {
+    <sp-calendar [mobile]="mobile()" />
   } @else {
-    @defer (on immediate) {
-      <sp-reservation-grid [rows]="rows()" />
-    } @placeholder {
-      <p>Loading reservations…</p>
+    <div class="line filters">
+      <input spInput aria-label="Search" placeholder="Guest or room" [(ngModel)]="query" />
+      <select aria-label="Status" [(ngModel)]="filter">
+        @for (f of ["All", "Confirmed", "In house", "Checked out", "Cancelled"]; track f) {
+          <option>{{ f }}</option>
+        }
+      </select>
+      <input spInput aria-label="Arrival date" type="date" [(ngModel)]="arrival" />
+      <button spButton label="Clear filters" icon="filter-slash" (click)="clear()"></button>
+      <span aria-live="polite">{{ rows().length }} stays</span>
+    </div>
+    @if (mobile()) {
+      <sp-stays [items]="rows()" />
+    } @else {
+      @defer (on immediate) {
+        <sp-reservation-grid [rows]="rows()" />
+      } @placeholder {
+        <p>Loading reservations…</p>
+      }
     }
   }
 </section>

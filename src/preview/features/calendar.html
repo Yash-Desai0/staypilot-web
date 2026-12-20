@@ -1,0 +1,101 @@
+<div class="line toolbar">
+  <div class="line controls">
+    <button spButton icon="angle-left" label="Previous dates" (click)="move(-length())"></button>
+    <button spButton (click)="jump(today)">Today</button>
+    <button spButton icon="angle-right" label="Next dates" (click)="move(length())"></button>
+    <input
+      spInput
+      type="date"
+      aria-label="Calendar start"
+      min="1900-01-01"
+      max="9999-12-24"
+      [value]="start()"
+      (change)="pick($event)"
+    />
+  </div>
+  <sp-room-type [rooms]="store.data.rooms" [(type)]="type" />
+</div>
+<div class="legend">
+  <span class="in">In house</span><span class="booked">Confirmed</span
+  ><span class="blocked">Maintenance</span>
+</div>
+@if (selected(); as s) {
+  <section #details class="details line" aria-live="polite">
+    <div>
+      <strong>{{ s.name }} · Room {{ s.room.number }}</strong>
+      <em
+        >{{ s.from | date: "d MMM y" }} – {{ s.to | date: "d MMM y" }} · {{ s.guests }}
+        {{ s.guests === 1 ? "guest" : "guests" }} · {{ s.total | inr }} total · {{ s.due | inr }} due</em
+      >
+    </div>
+    <sp-stayactions [stay]="s" />
+    <button spButton label="Close details" icon="times" (click)="focus.set(undefined)"></button>
+  </section>
+}
+<div class="schedule" [style.--count]="length()">
+  <div class="track head">
+    <strong>Room</strong>
+    @for (date of dates(); track date) {
+      <div [class.today]="date === today">
+        <em>{{ date | date: "EEE" }}</em
+        >{{ date | date: "d MMM" }}
+      </div>
+    }
+  </div>
+  @for (row of rows(); track row.room.number) {
+    <div class="track">
+      <div class="number">
+        <strong>{{ row.room.number }}</strong
+        ><em>{{ row.room.type }}</em>
+      </div>
+      @for (gap of row.gaps; track gap.date) {
+        @if (row.room.maintenance || gap.date < today) {
+          <span
+            class="unavailable"
+            [class.maintenance]="row.room.maintenance"
+            [style.grid-column]="gap.column"
+            >{{ row.room.maintenance ? "Service" : "–" }}</span
+          >
+        } @else {
+          <button
+            spButton
+            class="free"
+            [style.grid-column]="gap.column"
+            [name]="'Book room ' + row.room.number + ' on ' + gap.date"
+            (click)="book(row.room, gap.date)"
+          >
+            +
+          </button>
+        }
+      }
+      @for (bar of row.bars; track bar.stay) {
+        <button
+          spButton
+          class="bar"
+          [class.in]="bar.stay.status === 'In house'"
+          [class.booked]="bar.stay.status === 'Confirmed'"
+          [style.grid-column]="bar.column + ' / span ' + bar.span"
+          [attr.aria-pressed]="selected() === bar.stay"
+          [name]="
+            bar.stay.name +
+            ', ' +
+            bar.stay.status +
+            ', room ' +
+            row.room.number +
+            ', ' +
+            bar.stay.from +
+            ' to ' +
+            bar.stay.to
+          "
+          (click)="select(bar.stay)"
+        >
+          {{ bar.stay.name }}
+        </button>
+      }
+    </div>
+  }
+</div>
+<em class="help"
+  >Select a guest for stay details or + to reserve a night. Departure dates are open for the next
+  booking. Check-in requires a ready, vacant room.</em
+>

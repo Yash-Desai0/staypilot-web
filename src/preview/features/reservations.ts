@@ -1,3 +1,4 @@
+import { Calendar } from './calendar';
 import { Component, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ReservationGrid } from './reservation-grid';
@@ -10,10 +11,11 @@ import { Input } from '../shared/input';
 import { Stays } from '../shared/stays';
 
 @Component({
-  imports: [FormsModule, Button, Input, ReservationGrid, Stays],
+  imports: [Calendar, FormsModule, Button, Input, ReservationGrid, Stays],
   templateUrl: './reservations.html',
 })
 export class Reservations {
+  readonly calendar = signal(false);
   private store = inject(HotelStore);
 
   readonly query = signal('');
