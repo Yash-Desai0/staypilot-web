@@ -55,7 +55,7 @@ export class RoomManagement {
     room.rate = paise;
     this.store.setDirty(room, state === 'Needs cleaning');
     room.maintenance = state === 'Maintenance';
-    this.store.record(message, 'Rooms');
+    this.store.record(message, 'Rooms', { feedback: 'Room ' + room.number + ' updated' });
     return '';
   }
 }

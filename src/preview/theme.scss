@@ -114,7 +114,6 @@ header {
 .brand,
 .user,
 .line,
-.notice,
 .stay,
 aside button,
 .attention button {
@@ -257,8 +256,7 @@ h2 {
   font-size: 18px;
   letter-spacing: -0.45px;
 }
-.line,
-.notice {
+.line {
   justify-content: space-between;
   flex-wrap: wrap;
 }
@@ -491,14 +489,7 @@ i {
   color: #92400e;
   border-color: transparent;
 }
-.notice {
-  background: #def8ec;
-  color: #075c45;
-  padding: 10px 16px;
-  margin-bottom: 16px;
-  border-radius: 10px;
-  overflow-wrap: anywhere;
-}
+
 footer {
   text-align: center;
   font-size: 12px;

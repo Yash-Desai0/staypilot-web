@@ -36,7 +36,7 @@
           <input id="pass" #pass autocomplete="current-password" [type]="visible() ? 'text' : 'password'" required>
           <button type="button" (click)="visible.set(!visible())">{{visible() ? 'Hide' : 'Show'}}</button>
         </div>
-        @if (error()) { <p role="alert">{{error()}}</p> }
+
         <button class="primary" mat-flat-button [disabled]="busy()">{{busy() ? 'Connecting…' : 'Sign in'}}</button>
       </form>
     </div>
@@ -48,13 +48,13 @@
           <button [disabled]="busy()" [attr.aria-pressed]="hotel()?.id === h.id" (click)="open(h,true)">{{h.name}}</button>
         }
       </nav>
-      @if (error()) { <p role="alert">{{error()}} <button mat-button (click)="restore()">Refresh</button></p> }
+      @if (retryNeeded()) { <button mat-button (click)="restore()">Refresh</button> }
       @if (hotel(); as h) {
         <article aria-live="polite">
           <small>{{h.role}}</small>
           <h1>{{h.name}}</h1>
           @if (busy()) { <p>Loading workspace…</p> }
-          @else if (!error()) {
+          @else if (!retryNeeded()) {
             @if (h.role === 'HOUSEKEEPING') {
               <h2>Cleaning tasks</h2><p>Task assignment is coming in SP-07.</p>
             } @else {
@@ -69,3 +69,5 @@
     </section>
   }
 </main>
+
+<sp-toast-host />

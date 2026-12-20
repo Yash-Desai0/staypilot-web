@@ -1,3 +1,4 @@
+import { Subject } from 'rxjs';
 import { entry, Category } from '../models/activity';
 import { cleaning, clock } from '../utils/handover';
 import { Injectable, signal } from '@angular/core';
@@ -8,7 +9,7 @@ export class HotelStore {
   readonly revision = signal(0);
   readonly roles = roles;
   readonly locations = locations;
-  notice = '';
+  readonly notifications = new Subject<string>();
   sites = [seed(0), seed(1)];
   site = 0;
   role = roles[0];
@@ -62,9 +63,14 @@ export class HotelStore {
     return this.arrivals.find((s) => s.room === r)?.time;
   }
 
-  record(message: string, category: Category = 'Front desk', shift = this.data.shift, room?: number) {
+  record(
+    message: string,
+    category: Category = 'Front desk',
+    options: { shift?: number; room?: number; feedback?: string } = {},
+  ) {
+    const { shift = this.data.shift, room, feedback = message } = options;
     this.revision.update((n) => n + 1);
-    this.notice = message;
+    this.notifications.next(feedback);
     this.data.log.unshift(
       entry(this.data.log.length + 1, this.role, clock(), category, shift, message, room),
     );
@@ -85,7 +91,7 @@ export class HotelStore {
     )
       return;
     this.setDirty(r, false);
-    this.record('Room ' + r.number + ' marked ready', 'Housekeeping', this.data.shift, r.number);
+    this.record('Room ' + r.number + ' marked ready', 'Housekeeping', { room: r.number });
   }
 
   reset() {

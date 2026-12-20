@@ -1,0 +1,44 @@
+import { Injectable, signal, OnDestroy } from '@angular/core';
+export type Severity = 'success' | 'error';
+interface Toast {
+  severity: Severity;
+  message: string;
+}
+@Injectable({ providedIn: 'root' })
+export class ToastService implements OnDestroy {
+  private active = signal<Toast | null>(null);
+  readonly current = this.active.asReadonly();
+  private queue: Toast[] = [];
+  private timer?: ReturnType<typeof setTimeout>;
+  private epoch = 0;
+  get scope() {
+    return this.epoch;
+  }
+  show(severity: Severity, text: string) {
+    const message = text.trim().replace(/\s+/g, ' ');
+    const matches = (item: Toast | null) => item?.severity === severity && item.message === message;
+    if (!message || matches(this.current()) || this.queue.some(matches)) return;
+    this.queue.push({ severity, message });
+    if (!this.current()) this.dismiss();
+  }
+  pause() {
+    clearTimeout(this.timer);
+  }
+  resume() {
+    this.pause();
+    const toast = this.current();
+    if (toast) this.timer = setTimeout(() => this.dismiss(), toast.severity === 'error' ? 8000 : 4500);
+  }
+  dismiss() {
+    this.active.set(this.queue.shift() ?? null);
+    this.resume();
+  }
+  clear() {
+    this.epoch++;
+    this.queue = [];
+    this.dismiss();
+  }
+  ngOnDestroy() {
+    this.clear();
+  }
+}

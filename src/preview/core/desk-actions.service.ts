@@ -1,3 +1,4 @@
+import { ToastService } from '../../feedback/toast.service';
 import { HandoverService } from './handover.service';
 import { ClosedShift } from '../models/handover';
 import { difference } from '../utils/handover';
@@ -16,6 +17,7 @@ import { HotelStore } from './hotel.store';
 import { Preferences } from './preferences.service';
 @Injectable({ providedIn: 'root' })
 export class DeskActions {
+  private toast = inject(ToastService);
   private confirmation = inject(ConfirmationService);
   private filters = inject(FiltersService);
   private store = inject(HotelStore);
@@ -79,7 +81,8 @@ export class DeskActions {
           this.store.reset();
           this.filters.clearAll();
           this.nav.go('Overview');
-          this.store.notice = 'Demo data restored';
+          this.toast.clear();
+          this.toast.show('success', 'Demo data restored');
         },
       });
       return;
@@ -137,6 +140,7 @@ export class DeskActions {
       this.error = text;
     };
     let message: string = this.action;
+    let feedback: string;
     switch (this.action) {
       case 'New reservation':
         if (
@@ -162,18 +166,21 @@ export class DeskActions {
           status: 'Confirmed',
         });
         this.nav.go('Reservations');
+        feedback = 'Reservation confirmed';
         message = 'Reservation confirmed · ' + this.guest.trim() + ' · ' + r.number;
         break;
       case 'Check in':
         if (!s || s.status !== 'Confirmed' || s.from !== day || this.store.status(s.room) !== 'Reserved')
           return fail('The room must be ready and vacant on arrival day.');
         s.status = 'In house';
+        feedback = 'Checked in';
         message = 'Checked in · ' + s.name;
         break;
       case 'Cancel reservation':
         if (!s || s.status !== 'Confirmed' || !this.reason.trim())
           return fail('Enter a cancellation reason.');
         s.status = 'Cancelled';
+        feedback = 'Reservation cancelled';
         message = 'Cancelled · ' + s.name + ' · ' + this.reason;
         break;
       case 'Record payment': {
@@ -193,6 +200,7 @@ export class DeskActions {
         if (!s || s.status !== 'In house' || s.due) return fail('Settle the balance first.');
         s.status = 'Checked out';
         s.room.dirty = true;
+        feedback = 'Checked out · Cleaning requested';
         message = 'Checked out · ' + s.name + ' · Cleaning requested for ' + s.room.number;
         break;
       case 'Owner recount':
@@ -207,8 +215,12 @@ export class DeskActions {
         if (error) return fail(error);
         return this.dismiss();
       }
+      default:
+        return;
     }
-    this.store.record(message);
+    this.store.record(message, 'Front desk', {
+      feedback: feedback + ' · Room ' + (s?.room.number ?? r?.number),
+    });
     this.dismiss();
   }
 }

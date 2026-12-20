@@ -1,3 +1,4 @@
+import { feedbackInterceptor } from '../feedback/feedback.interceptor';
 import { ConfirmationService } from 'primeng/api';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
@@ -12,6 +13,6 @@ bootstrapApplication(Shell, {
     ConfirmationService,
     provideRouter(routes),
     providePrimeNG({ unstyled: true }),
-    provideHttpClient(withInterceptors([previewOnly])),
+    provideHttpClient(withInterceptors([feedbackInterceptor, previewOnly])),
   ],
 }).catch(console.error);

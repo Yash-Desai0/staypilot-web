@@ -106,12 +106,6 @@
 <main [inert]="nav.menu">
   <div class="wrap">
     <sp-page-header />
-    @if (store.notice) {
-      <div class="notice" role="status">
-        <span class="grow">{{ store.notice }}</span>
-        <button spButton class="plain" icon="times" label="Dismiss" (click)="store.notice = ''"></button>
-      </div>
-    }
     <router-outlet />
     <footer>Sample data · Refresh to reset stays</footer>
   </div>
@@ -152,3 +146,5 @@
   <div class="frame-foot"><button spButton (click)="profile.close()">Done</button></div>
 </dialog>
 <sp-action-dialog /><sp-confirmations />
+
+<sp-toast-host />

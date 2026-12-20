@@ -1,3 +1,5 @@
+import { ToastHost } from './feedback/toast-host';
+import { ToastService } from './feedback/toast.service';
 import { Component, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,16 +12,17 @@ const api = '/api/v1';
 
 @Component({
   selector: 'app-root',
-  imports: [MatButtonModule],
-  templateUrl: './app.html'
+  imports: [MatButtonModule, ToastHost],
+  templateUrl: './app.html',
 })
 export class App {
+  private readonly toast = inject(ToastService);
   private readonly http = inject(HttpClient);
   readonly profile = signal<Profile | null>(null);
   readonly hotel = signal<Hotel | null>(null);
   readonly rooms = signal<Room[]>([]);
   readonly busy = signal(true);
-  readonly error = signal('');
+  readonly retryNeeded = signal(false);
   readonly visible = signal(false);
   private generation = 0;
 
@@ -28,7 +31,9 @@ export class App {
   }
 
   private async headers() {
-    const { token } = await firstValueFrom(this.http.get<{token: string}>(api + '/csrf', {timeout: 6000}));
+    const { token } = await firstValueFrom(
+      this.http.get<{ token: string }>(api + '/csrf', { timeout: 6000 }),
+    );
     return { 'X-CSRF-TOKEN': token };
   }
 
@@ -42,18 +47,18 @@ export class App {
 
   async restore() {
     this.busy.set(true);
-    this.error.set('');
+    this.retryNeeded.set(false);
     try {
-      const profile = await firstValueFrom(this.http.get<Profile>(api + '/me', {timeout: 6000}));
+      const profile = await firstValueFrom(this.http.get<Profile>(api + '/me', { timeout: 6000 }));
       this.profile.set(profile);
-      const hotel = profile.hotels.find(h => h.id === profile.selected) ?? profile.hotels[0];
+      const hotel = profile.hotels.find((h) => h.id === profile.selected) ?? profile.hotels[0];
       if (hotel) await this.open(hotel);
-      else this.error.set('No hotel is assigned. Contact your manager.');
-    } catch (e) {
-      this.clear();
-      if (!(e instanceof HttpErrorResponse && e.status === 401)) {
-        this.error.set('Cannot reach the hotel service. Try again.');
+      else {
+        this.retryNeeded.set(true);
+        this.toast.show('error', 'No hotel is assigned. Contact your manager.');
       }
+    } catch {
+      this.clear();
     } finally {
       this.busy.set(false);
     }
@@ -63,57 +68,67 @@ export class App {
     event.preventDefault();
     if (this.busy()) return;
     this.busy.set(true);
-    this.error.set('');
+    this.retryNeeded.set(false);
+    this.toast.clear();
     const body = new HttpParams().set('login', username.trim()).set('password', password.value);
     password.value = '';
     this.visible.set(false);
     try {
-      await firstValueFrom(this.http.post(api + '/session', body, { headers: await this.headers(), timeout: 8000 }));
+      await firstValueFrom(
+        this.http.post(api + '/session', body, { headers: await this.headers(), timeout: 8000 }),
+      );
       await this.restore();
-    } catch (e) {
-      this.error.set(e instanceof HttpErrorResponse && e.status === 401
-        ? 'Incorrect username or password.' : 'Sign-in unavailable. Please retry.');
+    } catch {
+      // The feedback interceptor reports the failed sign-in.
     } finally {
       this.busy.set(false);
     }
   }
 
   async open(hotel: Hotel, remember = false) {
+    if (this.hotel() && this.hotel()?.id !== hotel.id) this.toast.clear();
     const current = ++this.generation;
     this.rooms.set([]);
     this.hotel.set(hotel);
-    this.error.set('');
+    this.retryNeeded.set(false);
     this.busy.set(true);
     const base = api + '/hotels/' + hotel.id;
     try {
       if (remember) {
-        await firstValueFrom(this.http.post(base + '/select', {}, {headers: await this.headers(), timeout: 6000}));
+        await firstValueFrom(
+          this.http.post(base + '/select', {}, { headers: await this.headers(), timeout: 6000 }),
+        );
       }
       if (hotel.role !== 'HOUSEKEEPING') {
-        const rooms = await firstValueFrom(this.http.get<Room[]>(base + '/directory', {timeout: 6000}));
+        const rooms = await firstValueFrom(
+          this.http.get<Room[]>(base + '/directory', { timeout: 6000 }),
+        );
         if (current === this.generation) this.rooms.set(rooms);
       }
     } catch (e) {
       if (current !== this.generation) return;
       if (e instanceof HttpErrorResponse && e.status === 401) {
         this.clear();
-        this.error.set('Session expired. Sign in again.');
+
         this.busy.set(false);
-      } else this.error.set('Hotel unavailable. Refresh your access.');
+      } else this.retryNeeded.set(true);
     } finally {
       if (current === this.generation) this.busy.set(false);
     }
   }
 
   async logout() {
+    this.toast.clear();
     this.busy.set(true);
-    this.error.set('');
+    this.retryNeeded.set(false);
     this.rooms.set([]);
     try {
-      await firstValueFrom(this.http.delete(api + '/session', {headers: await this.headers(), timeout: 6000}));
+      await firstValueFrom(
+        this.http.delete(api + '/session', { headers: await this.headers(), timeout: 6000 }),
+      );
       this.clear();
     } catch {
-      this.error.set('Sign-out failed. Please retry before leaving.');
+      this.retryNeeded.set(true);
     } finally {
       this.busy.set(false);
     }

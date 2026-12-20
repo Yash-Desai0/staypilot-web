@@ -24,6 +24,7 @@ export class BillingService {
           money(r.balance) +
           ' due',
         'Payments',
+        { feedback: r.method + ' payment recorded · ' + r.id },
       );
     }
     return result;

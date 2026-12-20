@@ -1,0 +1,84 @@
+:host {
+  position: fixed;
+  z-index: 2400;
+  inset-inline-end: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  width: min(380px, calc(100vw - 36px));
+  pointer-events: none;
+}
+.toast {
+  --accent: #047857;
+  --wash: #d1fae5;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: white;
+  color: #34445d;
+  border: 1px solid #d4dfed;
+  border-inline-start: 4px solid var(--accent);
+  padding: 12px 8px 12px 14px;
+  border-radius: 14px;
+  box-shadow: 0 8px 36px #10254026;
+  font:
+    14px/1.4 'Segoe UI',
+    sans-serif;
+  pointer-events: auto;
+}
+.failure {
+  --accent: #b42318;
+  --wash: #fee4e2;
+}
+.symbol {
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--wash);
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  color: var(--accent);
+  font-weight: 700;
+}
+.copy {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  max-height: 30dvh;
+  overflow: auto;
+}
+strong {
+  display: block;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+button {
+  pointer-events: auto;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: none;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  font: 22px/1 sans-serif;
+  cursor: pointer;
+  color: #485970;
+}
+button:hover,
+button:focus-visible {
+  background: #edf2f8;
+}
+@media (max-width: 600px) {
+  :host {
+    inset-inline: 10px;
+    width: auto;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+}
+@media print {
+  :host {
+    display: none;
+  }
+}

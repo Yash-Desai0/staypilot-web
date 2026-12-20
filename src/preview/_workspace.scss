@@ -397,9 +397,7 @@ main :where(button, input, select, [tabindex]) {
   .frame .frame-head button {
     min-height: 40px;
   }
-  .notice {
-    overflow-wrap: anywhere;
-  }
+
   .stay strong {
     overflow-wrap: anywhere;
   }
@@ -414,13 +412,6 @@ main :where(button, input, select, [tabindex]) {
   }
 }
 
-.notice {
-  flex-wrap: nowrap;
-  align-items: flex-start;
-}
-.notice .grow {
-  align-self: center;
-}
 .metrics strong {
   overflow-wrap: anywhere;
 }

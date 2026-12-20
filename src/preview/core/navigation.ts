@@ -24,7 +24,6 @@ export class Navigation {
   }
   go(name: string, filter?: string) {
     this.menu = false;
-    this.store.notice = '';
     if (name === 'Rooms' && filter) this.filters.apply('Rooms', { status: filter });
     if (['Arrivals', 'Departures'].includes(name)) {
       this.tab = name;

@@ -1,3 +1,6 @@
+import { ToastHost } from '../../feedback/toast-host';
+import { ToastService } from '../../feedback/toast.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PageHeader } from './page-header';
 import { Confirmations } from '../shared/confirmations';
 import {
@@ -19,7 +22,7 @@ import { ActionDialog } from '../shared/action-dialog';
 import { Button } from '../shared/button';
 @Component({
   selector: 'app-root',
-  imports: [PageHeader, Confirmations, RouterOutlet, FormsModule, ActionDialog, Button],
+  imports: [ToastHost, PageHeader, Confirmations, RouterOutlet, FormsModule, ActionDialog, Button],
   templateUrl: './shell.html',
   host: { '[class.compact]': 'prefs.options().compact', '[class.narrow]': 'prefs.options().icons' },
 })
@@ -39,7 +42,11 @@ export class Shell {
   private change = inject(ChangeDetectorRef);
   private sidebar = viewChild.required<ElementRef<HTMLElement>>('sidebar');
   private trigger = viewChild.required('menuTrigger', { read: ElementRef<HTMLButtonElement> });
+  private toast = inject(ToastService);
   constructor() {
+    this.store.notifications
+      .pipe(takeUntilDestroyed())
+      .subscribe((message) => this.toast.show('success', message));
     const small = window.matchMedia('(max-width: 1000px)');
     const reset = () => {
       this.flyout = '';
@@ -77,6 +84,7 @@ export class Shell {
     this.nav.go(p);
   }
   changeContext() {
+    this.toast.clear();
     this.store.revision.update((n) => n + 1);
     this.profile().nativeElement.close();
     this.visit('Overview');
