@@ -1,0 +1,35 @@
+@if (!session.busy() && !session.retryNeeded() && session.profile(); as user) {
+<section>
+  <small>Assigned properties</small>
+  <nav aria-label="Choose hotel">
+    @for (h of user.hotels; track h.id) {
+    <button
+      [disabled]="session.writing()"
+      [attr.aria-pressed]="session.hotel()?.id === h.id"
+      (click)="session.select(h.id)"
+    >
+      {{h.name}}
+    </button>
+    }
+  </nav>
+  <article>
+    @if (session.destination() === 'unassigned') {
+    <h1>No property access</h1>
+    <p>Contact your manager for a hotel assignment.</p>
+    } @else if (session.hotel(); as h) {
+    <small>{{h.role}}</small>
+    <h1>{{h.name}}</h1>
+    @if (session.destination() === 'cleaning') {
+    <h2>Cleaning tasks</h2>
+    <p>Task assignment is coming in SP-07.</p>
+    } @else if (session.destination() === 'desk') { @for (property of [h]; track
+    property.id) {
+    <app-desk
+      [hotel]="property.id"
+      [owner]="property.role === 'OWNER'"
+      (writing)="session.writing.set($event)"
+    />
+    } } }
+  </article>
+</section>
+}

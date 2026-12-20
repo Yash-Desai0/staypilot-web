@@ -1,0 +1,64 @@
+<div class="panel">
+  <aside>
+    <small>Staff access</small>
+    <h1>Every shift<br />starts here.</h1>
+    <svg viewBox="0 0 400 250" aria-hidden="true">
+      <circle cx="307" cy="71" r="54" fill="#f8bf72" />
+      <path fill="#31666c" d="M0 155Q100 89 215 160T400 109V250H0Z" />
+      <path fill="#79b8aa" d="M0 250V178L110 130V250M400 250V176L286 141V250" />
+      <path fill="#f3e9d0" d="M96 250V63H229V250M229 250V98H300V250" />
+      <path fill="#c8b995" d="M229 63L264 83V98H229M300 98L330 121V250H300" />
+      <path
+        stroke="#163f46"
+        stroke-width="6"
+        d="M85 61H235M228 97H306M84 204H312"
+      />
+      @for (x of [112,143,174,205,242,274]; track x) { @for (y of [116,148,180];
+      track y) {
+      <rect
+        [attr.x]="x"
+        [attr.y]="y"
+        width="13"
+        height="16"
+        rx="2"
+        fill="#225058"
+      />
+      } }
+      <path
+        fill="#18424a"
+        d="M170 250V215H224V250M111 79H144V96H111M154 79H187V96H154M198 79H215V96H198"
+      />
+      <path stroke="#f5c170" stroke-width="4" d="M197 216V250" />
+    </svg>
+  </aside>
+  <form (submit)="login($event, user.value, pass)">
+    <h2>Sign in</h2>
+    <p>Use your hotel staff account.</p>
+    <label for="user">Username</label>
+    <input
+      id="user"
+      #user
+      autocomplete="username"
+      required
+      maxlength="64"
+      pattern=".*\S.*"
+    />
+    <label for="pass">Password</label>
+    <div class="password">
+      <input
+        id="pass"
+        #pass
+        autocomplete="current-password"
+        [type]="visible() ? 'text' : 'password'"
+        required
+      />
+      <button type="button" (click)="visible.set(!visible())">
+        {{visible() ? 'Hide' : 'Show'}}
+      </button>
+    </div>
+
+    <button class="primary" mat-flat-button [disabled]="session.busy()">
+      {{session.busy() ? 'Connecting…' : 'Sign in'}}
+    </button>
+  </form>
+</div>

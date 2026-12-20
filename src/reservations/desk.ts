@@ -23,7 +23,6 @@ export class Desk implements OnInit {
   private readonly api = inject(DeskApi);
   readonly hotel = input.required<string>();
   readonly owner = input.required<boolean>();
-  readonly expired = output<void>();
   readonly writing = output<boolean>();
   readonly rooms = signal<Room[]>([]);
   readonly stays = signal<Stay[]>([]);
@@ -106,9 +105,10 @@ export class Desk implements OnInit {
 
   private fail(e: unknown) {
     if (e instanceof HttpErrorResponse && (e.status === 401 || e.status === 403)) {
+      this.reset();
       this.rooms.set([]);
       this.stays.set([]);
-      this.expired.emit();
+      this.stale.set(true);
       return;
     }
     if (!(e instanceof HttpErrorResponse)) {

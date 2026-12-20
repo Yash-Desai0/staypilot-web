@@ -1,8 +1,9 @@
-import { feedbackInterceptor } from './feedback/feedback.interceptor';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideRouter, withHashLocation } from '@angular/router';
 import { App } from './app';
+import { routes } from './access/routes';
+import { provideApi } from './core/providers';
 
 bootstrapApplication(App, {
-  providers: [provideHttpClient(withInterceptors([feedbackInterceptor]))],
+  providers: [provideRouter(routes, withHashLocation()), provideApi()],
 }).catch(console.error);

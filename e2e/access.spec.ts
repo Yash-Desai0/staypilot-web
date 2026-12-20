@@ -46,10 +46,25 @@ test('housekeeping mobile view has no room directory access', async ({page}) => 
   await page.setViewportSize({width:360,height:800});
   await login(page, 'nisha');
   await expect(page.getByText('Cleaning tasks')).toBeVisible();
+  await page.goto('/?demo=204#/desk');
+  await expect(page).toHaveURL(/#\/cleaning$/);
+  await expect(page.locator('app-desk')).toHaveCount(0);
   await evidence(page, 'SP-03-housekeeping');
   await expect(page.getByText('Room directory')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   expect((await page.request.get('/api/v1/hotels/10000000-0000-4000-8000-000000000001/directory')).status()).toBe(403);
+});
+
+test('anonymous deep links and expired desk sessions return to sign in', async ({page}) => {
+  await page.goto('/#/desk');
+  await expect(page).toHaveURL(/#\/sign-in$/);
+  await login(page, 'ketan');
+  await expect(page.getByText('Courtyard king')).toBeVisible();
+  await page.context().clearCookies();
+  await page.getByRole('button', {name:'Refresh', exact:true}).click();
+  await expect(page.getByLabel('Username')).toBeVisible();
+  await expect(page.locator('app-desk')).toHaveCount(0);
+  await expect(page).toHaveURL(/#\/sign-in$/);
 });
 
 test('incorrect password shows a generic error and permits retry', async ({page}) => {
