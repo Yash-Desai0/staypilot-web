@@ -24,6 +24,24 @@ class Preview {
  get due(){return this.active.reduce((a,s)=>a+s.due,0)}
  get drawer(){return this.data.opening+this.data.cash}
  get shortage(){return this.data.recounted?0:this.data.expected-this.data.counted}
+ roomFilter='All';
+ get filteredRooms(){
+  return this.data.rooms.filter(room=>this.roomFilter==='All'||this.status(room)===this.roomFilter);
+ }
+ shortStatus(state:string){
+  if(state==='Needs cleaning')return 'Cleaning';
+  if(state==='Maintenance')return 'Service';
+  return state;
+ }
+ get metricNotes(){
+  const unpaid=this.active.filter(s=>s.due).length;
+  return [
+   Math.round(100*this.active.length/this.data.rooms.length)+'% occupancy',
+   this.arrivals.length?'Next at '+this.arrivals[0].time:'All arrived',
+   this.departures.filter(s=>!s.due).length+' ready to leave',
+   unpaid+' unpaid '+(unpaid===1?'stay':'stays')
+  ];
+ }
  get metrics(){
   return [['Rooms occupied',this.active.length+' / '+this.data.rooms.length,'Rooms'],
   ['Arrivals',this.arrivals.length,'Arrivals'],['Departures',this.departures.length,'Departures'],
@@ -36,7 +54,7 @@ class Preview {
    (s.name+' '+s.room.number).toLowerCase().includes(this.query.trim().toLowerCase()));
  }
  go(p:string){
-  this.menu=false; this.notice=''; this.filter='All';this.query='';
+  this.menu=false; this.roomFilter='All'; this.notice=''; this.filter='All';this.query='';
   if(['Arrivals','Departures'].includes(p)){this.tab=p;p='Overview'}
   this.page=this.cleaner?'Housekeeping':p;window.scrollTo(0,0);
  }

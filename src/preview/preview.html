@@ -1,15 +1,24 @@
-<header><button class="mobile" (click)="menu=!menu" aria-label="Menu">☰</button>
-<strong class="brand"><svg viewBox="0 0 36 36"><path fill="#167365" d="M2 19 34 3 22 34l-5-12 10-12-14 10z"/><path fill="#d98c43" d="m14 24 2 5-6 3z"/></svg>StayPilot</strong>
-<span class="preview">Preview</span><span class="grow"></span>
-<button class="plain reset" (click)="open('Reset preview')">↺ Reset demo</button>
-<select aria-label="Preview role" [(ngModel)]="role" (change)="go('Overview')">@for(x of roles;track x){<option>{{x}}</option>}</select>
+<header>
+  <button class="mobile" (click)="menu=!menu" aria-label="Menu" [attr.aria-expanded]="menu">
+    <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+  <label class="hotel"><svg viewBox="0 0 24 24"><path [attr.d]="icons['Hotel']"/></svg>
+    <select aria-label="Hotel" [(ngModel)]="site" (change)="go('Overview')" [disabled]="!owner">
+      @for(x of locations;track x){<option [ngValue]="$index">{{x}}</option>}
+    </select>
+  </label>
+  <span class="preview">Demo</span>
+  <span class="grow"></span>
+  <button class="plain reset" (click)="open('Reset preview')"><svg viewBox="0 0 24 24"><path [attr.d]="icons['Reset']"/></svg>Reset demo</button>
+  <select aria-label="Preview role" [(ngModel)]="role" (change)="go('Overview')">@for(x of roles;track x){<option>{{x}}</option>}</select>
 </header>
-<aside [class.show]="menu">
-<label class="hotel"><svg viewBox="0 0 24 24"><path [attr.d]="icons['Hotel']"/></svg>
-<select aria-label="Hotel" [(ngModel)]="site" (change)="go('Overview')" [disabled]="!owner">@for(x of locations;track x){<option [ngValue]="$index">{{x}}</option>}</select></label>
-<small>Workspace</small>
+<aside [class.show]="menu" (keydown.escape)="menu=false">
+  <strong class="brand">
+    <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#2563eb"/><path fill="white" d="M5 18 30 6 21 31l-4-10 8-10-11 9z"/><path fill="#9acaff" d="m14 23 2 4-5 2z"/></svg>StayPilot
+  </strong>
+  <small>Workspace</small>
 @for(p of pages;track p){@if(!cleaner||p==='Housekeeping'){
-<button [class.on]="page===p" (click)="go(p)"><svg viewBox="0 0 24 24"><path [attr.d]="icons[p]"/></svg>{{p}}
+<button [attr.aria-current]="page===p?'page':null" [class.on]="page===p" (click)="go(p)"><svg viewBox="0 0 24 24"><path [attr.d]="icons[p]"/></svg>{{p}}
 @if(p==='Housekeeping'&&tasks.length){<b>{{tasks.length}}</b>}</button>}}
 <div class="grow"></div><button class="mobile" (click)="menu=false;open('Reset preview')">Reset demo</button>
 <div class="user"><i>{{owner?'YD':cleaner?'NS':'KM'}}</i><div>{{owner?'Yash Desai':cleaner?'Nisha Shah':'Ketan Mehta'}}<em>{{role}}</em></div></div>
@@ -17,29 +26,16 @@
 @if(menu){<button class="shade" aria-label="Close menu" (click)="menu=false"></button>}
 <main><div class="wrap">
 @if(page==='Overview'){
-<section class="hero">
-<div><small>Tuesday, 22 December 2026 · Pune</small>
-<h1>Good afternoon, {{owner?'Yash':'Ketan'}}.</h1>
-<p>{{arrivals.length}} arrivals and {{departures.length}} departures today at {{locations[site]}}.</p>
-<button class="primary" (click)="open('New reservation')">＋ New reservation</button></div>
-<svg class="art" viewBox="0 0 500 200" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
-<circle cx="340" cy="81" r="52" fill="#f5c38a"/>
-<path fill="#b8d4c3" d="M0 200Q120 72 227 99T388 72L500 40V200Z"/>
-<path fill="#78ac98" d="M42 200Q199 79 320 119T500 82V200Z"/>
-<path fill="#457f74" d="M0 200Q170 138 310 145L500 114V200"/>
-<path fill="#f9e7c9" d="M164 195V109l74-45 64 44v87M290 195v-85h130v85"/>
-<path fill="#cf8453" d="M146 113l91-56h91l93 56H289L237 76l-61 37z"/>
-<path fill="#945637" d="m146 113 91-56 67 56h-14l-53-39-65 39z"/>
-<path fill="#ebcfa9" d="M290 114h130v9H290zM164 136h126v6H164z"/>
-<g fill="#235950"><circle cx="234" cy="101" r="10"/><path d="M216 190v-27a18 18 0 0 1 36 0v27z"/>
-@for(x of [181,263,309,340,371,400];track x){<rect [attr.x]="x" y="149" width="13" height="23" rx="5"/>}
-@for(x of [116,141,428,445,470,490];track x){<ellipse [attr.cx]="x" [attr.cy]="145-($index%3)*14" rx="12" ry="53"/>}
-<path d="M22 200Q83 150 172 179T335 173Q432 147 500 181V200"/></g>
-<path fill="#17483f" d="M235 200Q430 148 500 165V200Z"/>
-<path d="M110 50q7-3 12 4 3-8 11-8m14-14q5-2 10 3 3-6 9-6" fill="none" stroke="#41796d" stroke-width="2"/>
-</svg></section>
+<section class="hero line">
+  <div>
+    <small>Tuesday, 22 December 2026</small>
+    <h1>Good afternoon, {{owner?'Yash':'Ketan'}}</h1>
+  </div>
+  <button class="primary" (click)="open('New reservation')">＋ New reservation</button>
+</section>
 <div class="metrics">@for(m of metrics;track m[0]){
-<button (click)="go(''+m[2])"><svg viewBox="0 0 24 24"><path [attr.d]="icons[m[2]]"/></svg><span>{{m[0]}}</span><strong>{{m[1]}}</strong></button>
+<button (click)="go(''+m[2])"><svg viewBox="0 0 24 24"><path [attr.d]="icons[m[2]]"/></svg><span>{{m[0]}}</span><strong>{{m[1]}}</strong>
+<em>{{metricNotes[$index]}}</em></button>
 }</div>
 }@else{
 <div class="line"><div><small>{{locations[site]}} · 22 Dec 2026</small><h1>{{page}}</h1></div>
@@ -52,9 +48,9 @@
 <section class="panel">
 @if(page==='Overview'){
 <div class="line"><h2>Today’s stays</h2><button class="plain" (click)="go('Reservations')">View all →</button></div>
-<div class="tabs">@for(t of ['Arrivals','Departures','In house'];track t){<button [class.on]="tab===t" (click)="tab=t">{{t}}</button>}</div>
+<div class="tabs">@for(t of ['Arrivals','Departures','In house'];track t){<button [attr.aria-pressed]="tab===t" [class.on]="tab===t" (click)="tab=t">{{t}}</button>}</div>
 }
-@if(page==='Reservations'){<div class="line"><input aria-label="Search" placeholder="Search guest or room" [(ngModel)]="query">
+@if(page==='Reservations'){<div class="line filters"><input aria-label="Search" placeholder="Search guest or room" [(ngModel)]="query">
 <select aria-label="Status" [(ngModel)]="filter">@for(f of ['All','Confirmed','In house','Checked out','Cancelled'];track f){<option>{{f}}</option>}</select><button class="plain" (click)="query='';filter='All'">Clear</button></div>}
 @for(s of list;track s){
 <div class="stay"><i>{{s.name[0]}}{{s.name.split(' ')[1]?.[0]}}</i>
@@ -69,22 +65,44 @@
 </div>}@empty{<p>No matching stays.</p>}
 </section>
 @if(page==='Overview'){
-<section class="panel attention"><div class="line"><h2>Needs attention</h2></div>
-@if(shortage){<button (click)="go('Shift handover')"><i>₹</i><div>Cash {{shortage>0?'shortage':'surplus'}}<em>{{money(shortage>0?shortage:-shortage)}} · Last shift</em></div>›</button>}
-@for(r of tasks;track r){<button (click)="go('Housekeeping')"><i>✧</i><div>Room {{r.number}} needs cleaning<em>{{next(r)?'Arrival at '+next(r):'No upcoming arrival'}}</em></div>›</button>}
+<section class="panel attention"><div class="line"><h2>Needs attention</h2><b>{{tasks.length+(shortage?1:0)}}</b></div>
+@if(shortage){<button (click)="go('Shift handover')"><i class="warning"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 9v4m0 3v.3"/></svg></i><div>Cash {{shortage>0?'shortage':'surplus'}}<em>{{money(shortage>0?shortage:-shortage)}} · Last shift</em></div>›</button>}
+@for(r of tasks;track r){<button (click)="go('Housekeeping')"><i><svg viewBox="0 0 24 24"><path [attr.d]="icons['Housekeeping']"/></svg></i><div>Room {{r.number}} needs cleaning<em>{{next(r)?'Arrival at '+next(r):'No upcoming arrival'}}</em></div>›</button>}
 @if(!tasks.length&&!shortage){<p>All caught up.</p>}
 <button class="link" (click)="go('Shift handover')">Review handover →</button></section>}
 </div>
+@if(page==='Overview'){
+  <section class="panel inventory">
+    <div class="line"><h2>Room status</h2><button class="plain" (click)="go('Rooms')">View rooms →</button></div>
+    <div class="tiles">
+      @for(r of data.rooms;track r){
+        <button [attr.data-state]="status(r)" (click)="go('Rooms');roomFilter=status(r)" [attr.title]="status(r)">
+          {{r.number}}<span>{{shortStatus(status(r))}}</span>
+        </button>
+      }
+    </div>
+  </section>
+}
 @if(page==='Payments'){<section class="panel"><h2>Payment history</h2>@for(line of data.receipts;track $index){<p>{{line}}</p>}</section>}
 }
 @if(page==='Rooms'||page==='Housekeeping'){
-<div class="grid">@for(r of page==='Rooms'?data.rooms:tasks;track r){
-<section class="panel"><div class="line"><h2>Room {{r.number}}</h2><span class="badge" [class.amber]="r.dirty">{{status(r)}}</span></div>
+@if(page==='Rooms'){
+  <div class="filters line">
+    <label>Room status
+      <select [(ngModel)]="roomFilter">
+        @for(state of ['All','Occupied','Available','Reserved','Needs cleaning','Maintenance'];track state){<option>{{state}}</option>}
+      </select>
+    </label>
+    <button class="plain" (click)="roomFilter='All'">Show all rooms</button>
+  </div>
+}
+<div class="grid">@for(r of page==='Rooms'?filteredRooms:tasks;track r){
+<section class="panel"><div class="line"><h2>Room {{r.number}}</h2><span class="badge" [attr.data-state]="status(r)">{{status(r)}}</span></div>
 <p>{{r.type}} {{next(r)?' · Arrival '+next(r):''}}</p>
 @if(!cleaner){<p>{{r.capacity}} guests · {{money(r.rate)}} / night</p>}
 @if(r.dirty&&role!=='Receptionist'){<button (click)="clean(r)">Mark ready</button>}
 @if(status(r)==='Available'){<button (click)="open('New reservation',undefined,r)">Reserve</button>}
-</section>}@empty{<p>No rooms waiting for cleaning.</p>}</div>}
+</section>}@empty{<p>{{cleaner?'No rooms waiting for cleaning.':'No matching rooms.'}}</p>}</div>}
 @if(page==='Activity'){<section class="panel"><h2>Hotel history · Most recent first</h2>@for(line of data.log;track $index){<p>{{line}}</p>}</section>}
 @if(page==='Shift handover'){
 <section class="panel"><h2>Shift {{data.shift}} · Current drawer {{money(drawer)}}</h2>
@@ -99,8 +117,8 @@
 }@empty{<p>No carried items.</p>}</section>}
 <footer>Interactive preview · Sample data only · Refresh to reset</footer>
 </div></main>
-<dialog #modal (close)="selected=undefined;room=undefined;action=guest=reason=error='';amount=null;method='Cash'"><form (submit)="$event.preventDefault();submit()" ngNoForm>
-<div class="line"><h2>{{action}}</h2><button class="plain" type="button" aria-label="Close" (click)="modal.close()">×</button></div>
+<dialog aria-labelledby="dialog-title" #modal (close)="selected=undefined;room=undefined;action=guest=reason=error='';amount=null;method='Cash'"><form (submit)="$event.preventDefault();submit()" ngNoForm>
+<div class="line"><h2 id="dialog-title">{{action}}</h2><button class="plain" type="button" aria-label="Close" (click)="modal.close()">×</button></div>
 @if(selected;as s){<p>{{s.name}} · Room {{s.room.number}} · {{money(s.due)}} due</p>}
 @if(action==='New reservation'){
 <label>Guest name<input required maxlength="80" [(ngModel)]="guest"></label>
