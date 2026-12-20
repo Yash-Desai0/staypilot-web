@@ -1,6 +1,14 @@
 import { FiltersService } from '../core/filters.service';
 import { Calendar } from './calendar';
-import { Component, inject, signal, computed } from '@angular/core';
+import {
+  Component,
+  inject,
+  signal,
+  computed,
+  ElementRef,
+  viewChild,
+  afterNextRender,
+} from '@angular/core';
 
 import { ReservationGrid } from './reservation-grid';
 import Fuse from 'fuse.js';
@@ -11,6 +19,7 @@ import { Button } from '../shared/button';
 import { Stays } from '../shared/stays';
 
 @Component({
+  styleUrl: './reservations.scss',
   imports: [Calendar, Button, ReservationGrid, Stays],
   templateUrl: './reservations.html',
 })
@@ -19,14 +28,18 @@ export class Reservations {
   readonly calendar = this.filters.calendar;
   private store = inject(HotelStore);
 
-  private media = window.matchMedia('(max-width: 850px)');
-  readonly mobile = signal(this.media.matches);
-  private resize = () => this.mobile.set(this.media.matches);
+  private panel = viewChild.required<ElementRef<HTMLElement>>('panel');
+  // Seven grid columns require 853px before borders and rounding.
+  readonly mobile = signal<boolean | undefined>(undefined);
+  private observer?: ResizeObserver;
   constructor() {
-    this.media.addEventListener('change', this.resize);
+    afterNextRender(() => {
+      this.observer = new ResizeObserver(([entry]) => this.mobile.set(entry.contentRect.width < 860));
+      this.observer.observe(this.panel().nativeElement);
+    });
   }
   ngOnDestroy() {
-    this.media.removeEventListener('change', this.resize);
+    this.observer?.disconnect();
   }
   private source = computed(() => {
     this.store.revision();

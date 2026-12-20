@@ -1,6 +1,14 @@
 import { PageHeader } from './page-header';
 import { Confirmations } from '../shared/confirmations';
-import { Component, inject, HostListener, viewChild, ElementRef } from '@angular/core';
+import {
+  Component,
+  inject,
+  ChangeDetectorRef,
+  DestroyRef,
+  HostListener,
+  viewChild,
+  ElementRef,
+} from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { HotelStore } from '../core/hotel.store';
@@ -28,6 +36,24 @@ export class Shell {
   ] as const;
   readonly settings = viewChild.required<ElementRef<HTMLDialogElement>>('settings');
   readonly profile = viewChild.required<ElementRef<HTMLDialogElement>>('profile');
+  private change = inject(ChangeDetectorRef);
+  private sidebar = viewChild.required<ElementRef<HTMLElement>>('sidebar');
+  private trigger = viewChild.required('menuTrigger', { read: ElementRef<HTMLButtonElement> });
+  constructor() {
+    const small = window.matchMedia('(max-width: 1000px)');
+    const reset = () => {
+      this.flyout = '';
+      this.nav.menu = false;
+      this.change.markForCheck();
+    };
+    small.addEventListener('change', reset);
+    inject(DestroyRef).onDestroy(() => small.removeEventListener('change', reset));
+  }
+  openMenu() {
+    this.nav.menu = true;
+    this.change.detectChanges();
+    this.sidebar().nativeElement.querySelector<HTMLButtonElement>('.module')?.focus();
+  }
   expanded = new Set(groups.map((g) => g.label));
   flyout = '';
   toggle(label: string) {
@@ -40,7 +66,11 @@ export class Shell {
   @HostListener('document:keydown.escape')
   close() {
     this.flyout = '';
-    this.nav.menu = false;
+    if (this.nav.menu) {
+      this.nav.menu = false;
+      this.change.detectChanges();
+      this.trigger().nativeElement.focus();
+    }
   }
   visit(p: string) {
     this.close();

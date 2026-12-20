@@ -1,7 +1,7 @@
 <section class="panel">
   <div class="line">
     <h2>Latest activity</h2>
-    <span class="badge">{{ events().length }} events</span>
+    <span class="badge">{{ events().length }} {{ events().length === 1 ? "event" : "events" }}</span>
   </div>
   <em>{{ store.locations[store.site] }} · Demo time IST · Newest first</em>
   @for (e of shown(); track e.id) {

@@ -1,5 +1,5 @@
-<section class="panel">
-  <div class="line" style="margin-bottom: 14px">
+<section class="panel" #panel>
+  <div class="line view-picker">
     <div role="group" aria-label="Reservation view" class="switcher">
       <button spButton icon="list" [attr.aria-pressed]="!calendar()" (click)="calendar.set(false)">
         List
@@ -9,11 +9,13 @@
       </button>
     </div>
     @if (!calendar()) {
-      <small aria-live="polite">{{ rows().length }} stays</small>
+      <small aria-live="polite">{{ rows().length }} {{ rows().length === 1 ? "stay" : "stays" }}</small>
     }
   </div>
-  @if (calendar()) {
-    <sp-calendar [mobile]="mobile()" />
+  @if (mobile() === undefined) {
+    <p role="status">Loading reservations…</p>
+  } @else if (calendar()) {
+    <sp-calendar [mobile]="!!mobile()" />
   } @else {
     @if (mobile()) {
       <sp-stays [items]="rows()" />

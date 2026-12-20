@@ -43,7 +43,7 @@
     <section class="panel">
       <div class="line">
         <h2>Guest bills</h2>
-        <small>{{ bills().length }} stays</small>
+        <small>{{ bills().length }} {{ bills().length === 1 ? "stay" : "stays" }}</small>
       </div>
       @for (s of bills(); track s) {
         <button
@@ -80,7 +80,10 @@
   <section class="panel">
     <div class="line">
       <h2>Receipt history</h2>
-      <small>{{ ledger().receipts.length }} receipts</small>
+      <small
+        >{{ ledger().receipts.length }}
+        {{ ledger().receipts.length === 1 ? "receipt" : "receipts" }}</small
+      >
     </div>
     @for (r of ledger().receipts; track r.id) {
       <button spButton class="bill receipt" (click)="receipt.open(r)">

@@ -1,10 +1,12 @@
-<header>
+<header [inert]="nav.menu">
   <button
     spButton
     label="Menu"
+    #menuTrigger
+    aria-controls="workspace-menu"
     icon="bars"
     class="mobile"
-    (click)="nav.menu = !nav.menu"
+    (click)="openMenu()"
     [attr.aria-expanded]="nav.menu"
   ></button>
   <label class="hotel"
@@ -37,7 +39,14 @@
     (click)="profile.showModal()"
   ></button>
 </header>
-<aside [class.show]="nav.menu">
+<aside #sidebar id="workspace-menu" aria-label="Workspace" [class.show]="nav.menu">
+  <button
+    spButton
+    class="mobile menu-close"
+    label="Close navigation"
+    icon="times"
+    (click)="close()"
+  ></button>
   <strong class="brand"><span class="pi pi-send"></span><span class="caption">StayPilot</span></strong>
   @for (group of groups; track group.label) {
     @if (!store.cleaner || group.items.includes("Housekeeping")) {
@@ -92,21 +101,15 @@
   ></button>
 </aside>
 @if (nav.menu || flyout) {
-  <button spButton class="shade" name="Close menu" (click)="close()"></button>
+  <button spButton class="shade" tabindex="-1" name="Close menu" (click)="close()"></button>
 }
-<main>
+<main [inert]="nav.menu">
   <div class="wrap">
     <sp-page-header />
     @if (store.notice) {
       <div class="notice" role="status">
-        {{ store.notice
-        }}<button
-          spButton
-          class="plain"
-          icon="times"
-          label="Dismiss"
-          (click)="store.notice = ''"
-        ></button>
+        <span class="grow">{{ store.notice }}</span>
+        <button spButton class="plain" icon="times" label="Dismiss" (click)="store.notice = ''"></button>
       </div>
     }
     <router-outlet />

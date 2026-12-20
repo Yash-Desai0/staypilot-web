@@ -353,3 +353,74 @@ sp-stays {
   background: white;
   box-shadow: var(--shadow);
 }
+
+/* Keep drawer navigation usable in short landscape windows and when zoomed. */
+aside > *,
+.children button {
+  flex-shrink: 0;
+}
+aside .menu-close {
+  display: none;
+}
+main :where(button, input, select, [tabindex]) {
+  scroll-margin-block-start: calc(var(--bar) + 12px);
+}
+@media (max-width: 1000px) {
+  body:has(aside.show) {
+    overflow: hidden;
+  }
+  aside.show .menu-close {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    right: 10px;
+    top: 12px;
+    padding: 0;
+    width: 38px;
+    height: 38px;
+    color: white;
+    background: #1e3557;
+  }
+  aside.show button {
+    min-height: 42px;
+  }
+  header button.mobile {
+    min-height: 40px;
+    min-width: 38px;
+    justify-content: center;
+    align-items: center;
+  }
+}
+@media (max-width: 480px) {
+  .switcher button,
+  .tabs button,
+  .frame .frame-head button {
+    min-height: 40px;
+  }
+  .notice {
+    overflow-wrap: anywhere;
+  }
+  .stay strong {
+    overflow-wrap: anywhere;
+  }
+}
+@media (min-width: 1001px) and (max-height: 440px) {
+  .narrow aside {
+    overflow-y: auto;
+  }
+  .narrow .children {
+    max-height: calc(100dvh - 90px);
+    overflow: auto;
+  }
+}
+
+.notice {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+.notice .grow {
+  align-self: center;
+}
+.metrics strong {
+  overflow-wrap: anywhere;
+}

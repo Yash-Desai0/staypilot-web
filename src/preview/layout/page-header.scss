@@ -144,3 +144,19 @@ h1 {
 sp-room-type {
   display: grid;
 }
+
+@media (max-width: 480px) {
+  .subhead:has(.active) {
+    flex-wrap: wrap;
+  }
+  .subhead:has(.active) .tools {
+    margin-left: auto;
+  }
+  .subhead:has(.active) .lead {
+    min-width: max-content;
+  }
+  .chips button {
+    min-height: 36px;
+    min-width: 0;
+  }
+}
