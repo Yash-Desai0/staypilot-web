@@ -1,3 +1,4 @@
+import { validText } from '../utils/validation';
 import { inject, Injectable } from '@angular/core';
 import { HotelStore } from './hotel.store';
 import { ClosedShift, ShiftItem, review } from '../models/handover';
@@ -55,9 +56,9 @@ export class HandoverService {
         !d.history.includes(shift) ||
         shift.expected === shift.counted ||
         value !== shift.expected ||
-        !reason.trim()
+        !validText(reason)
       )
-        return 'Enter the matching amount and a reason.';
+        return 'Enter the matching amount and a reason of 1 to 120 characters.';
       const notes = d.reviews.get(shift.number)!;
       if (notes.recount) return 'Already recounted.';
       notes.recount = 'Owner · ' + clock() + ' · ' + money(value) + ' · ' + reason.trim();

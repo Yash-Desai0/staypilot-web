@@ -1,3 +1,4 @@
+import { validText } from '../utils/validation';
 import { inject, Injectable } from '@angular/core';
 import { HotelStore } from './hotel.store';
 import { Room } from '../models/hotel';
@@ -20,6 +21,8 @@ export class RoomManagement {
   validate(room: Room, rate: number | null, state: Readiness, reason: string): string {
     if (!this.store.owner || !this.store.data.rooms.includes(room))
       return 'Only an owner can edit this hotel’s rooms.';
+    if (!['Ready', 'Needs cleaning', 'Maintenance'].includes(state))
+      return 'Choose a valid room status.';
     const paise = Math.round((rate ?? 0) * 100);
     if (!Number.isSafeInteger(paise) || paise < 1 || paise > 100000000 || paise / 100 !== rate)
       return 'Enter a nightly rate from ₹0.01 to ₹10,00,000 with up to two decimals.';
@@ -31,7 +34,7 @@ export class RoomManagement {
       if (restriction && (state === 'Maintenance' || this.store.status(room) === 'Occupied'))
         return restriction;
     }
-    if (!reason.trim()) return 'Enter a reason for this change.';
+    if (!validText(reason)) return 'Enter a reason of 1 to 120 characters.';
     return '';
   }
   save(room: Room, rate: number | null, state: Readiness, reason: string) {
@@ -53,8 +56,8 @@ export class RoomManagement {
       ' · ' +
       reason.trim();
     room.rate = paise;
-    this.store.setDirty(room, state === 'Needs cleaning');
     room.maintenance = state === 'Maintenance';
+    this.store.setDirty(room, state === 'Needs cleaning');
     this.store.record(message, 'Rooms', { feedback: 'Room ' + room.number + ' updated' });
     return '';
   }

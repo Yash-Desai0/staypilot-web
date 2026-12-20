@@ -41,12 +41,13 @@ export class Handover {
     const items = shift.items.map((item) => {
       const now = live.get(item.id);
       live.delete(item.id);
-      const result = item.type === 'Balance' ? 'Settled' : 'Ready';
+      const resolution = data.resolved.get(item.id);
+      const result = item.type === 'Balance' ? 'Settled' : (resolution?.state ?? 'Review needed');
       return {
         item,
         now: now?.before ?? result,
-        closed: !now,
-        proof: now ? '' : (payments.get(item.id) ?? data.resolved.get(item.id)),
+        closed: !now && (result === 'Settled' || result === 'Ready'),
+        proof: now ? '' : (payments.get(item.id) ?? resolution?.proof),
         seen: review.seen.get(item.id),
       };
     });

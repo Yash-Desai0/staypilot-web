@@ -1,3 +1,4 @@
+import { validText } from './validation';
 import { Payment, PaymentResult, Receipt } from '../models/billing';
 import { Stay } from '../models/hotel';
 
@@ -70,7 +71,8 @@ export function postPayment(
     return { error: 'Enter a positive amount with up to two decimal places.' };
   if (amount > stay.due) return { error: 'Amount exceeds the remaining balance.' };
   if (method !== 'Cash' && method !== 'UPI') return { error: 'Select cash or UPI.' };
-  if (method === 'UPI' && !reference) return { error: 'Enter the UPI reference.' };
+  if (method === 'UPI' && !validText(reference))
+    return { error: 'Enter a UPI reference of 1 to 120 characters.' };
   if (reference && data.receipts.some((r) => r.reference.toUpperCase() === reference.toUpperCase()))
     return { error: 'That UPI reference has already been recorded at this hotel.' };
   const balance = stay.due - amount;

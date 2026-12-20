@@ -23,6 +23,7 @@
               spInput
               required
               type="date"
+              max="9999-12-31"
               [min]="day"
               [(ngModel)]="a.from"
               (change)="a.keepAvailableRoom()"
@@ -32,6 +33,7 @@
               spInput
               required
               type="date"
+              max="9999-12-31"
               [min]="a.from"
               [(ngModel)]="a.to"
               (change)="a.keepAvailableRoom()"

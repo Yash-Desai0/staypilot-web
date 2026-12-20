@@ -70,7 +70,7 @@ export function seed(site: number) {
     stays,
     history: [previous],
     reviews: new Map([[1, review()]]),
-    resolved: new Map<string, string>(),
+    resolved: new Map<string, { state: 'Ready' | 'Maintenance'; proof: string }>(),
     opening: 780000,
     cash: rooms[4].rate,
 

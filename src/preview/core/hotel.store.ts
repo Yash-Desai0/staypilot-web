@@ -77,7 +77,10 @@ export class HotelStore {
   }
   setDirty(r: Room, dirty: boolean) {
     if (r.dirty && !dirty) {
-      this.data.resolved.set(cleaning(r).id, this.role + ' · ' + clock());
+      this.data.resolved.set(cleaning(r).id, {
+        state: r.maintenance ? 'Maintenance' : 'Ready',
+        proof: this.role + ' · ' + clock(),
+      });
       r.cycle = (r.cycle ?? 0) + 1;
     }
     r.dirty = dirty;

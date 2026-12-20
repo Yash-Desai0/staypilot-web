@@ -1,3 +1,4 @@
+import { validDay, validTime, validText } from '../utils/validation';
 import { ToastService } from '../../feedback/toast.service';
 import { HandoverService } from './handover.service';
 import { ClosedShift } from '../models/handover';
@@ -139,20 +140,28 @@ export class DeskActions {
     const fail = (text: string) => {
       this.error = text;
     };
+    if (
+      !['Owner', 'Receptionist'].includes(this.store.role) ||
+      this.ticket.actor !== this.store.role ||
+      this.ticket.data !== d ||
+      (s && !d.stays.includes(s)) ||
+      (r && !d.rooms.includes(r))
+    )
+      return fail('Desk access changed. Reopen the action for this hotel.');
     let message: string = this.action;
     let feedback: string;
     switch (this.action) {
       case 'New reservation':
-        if (
-          !this.guest.trim() ||
-          !Number.isInteger(this.guests) ||
-          this.guests < 1 ||
-          this.from < day ||
-          !(this.total > 0) ||
-          !r ||
-          !this.available.includes(r)
-        )
-          return fail('Check the name, stay dates, guest count and available room.');
+        if (!validText(this.guest, 80)) return fail('Enter a guest name of 1 to 80 characters.');
+        if (!validDay(this.from) || !validDay(this.to) || this.from < day || this.to <= this.from)
+          return fail('Use valid dates from today onward, with departure after arrival.');
+        if (!validTime(this.time)) return fail('Enter a valid arrival time.');
+        if (!Number.isInteger(this.guests) || this.guests < 1 || this.guests > 4)
+          return fail('Enter a whole guest count from 1 to 4.');
+        if (!r || !this.available.includes(r))
+          return fail('Select an available room with enough capacity.');
+        if (!Number.isSafeInteger(this.total) || this.total <= 0)
+          return fail('Check the booking total.');
         d.stays.unshift({
           id: crypto.randomUUID(),
           name: this.guest.trim(),
@@ -177,8 +186,8 @@ export class DeskActions {
         message = 'Checked in · ' + s.name;
         break;
       case 'Cancel reservation':
-        if (!s || s.status !== 'Confirmed' || !this.reason.trim())
-          return fail('Enter a cancellation reason.');
+        if (!s || s.status !== 'Confirmed' || !validText(this.reason))
+          return fail('Enter a cancellation reason of 1 to 120 characters.');
         s.status = 'Cancelled';
         feedback = 'Reservation cancelled';
         message = 'Cancelled · ' + s.name + ' · ' + this.reason;
