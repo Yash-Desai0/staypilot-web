@@ -1,0 +1,80 @@
+import { test, expect } from '@playwright/test';
+for (const width of [360, 1366]) {
+  test('split payment, immutable receipts and checkout at ' + width, async ({ page }) => {
+    const api: string[] = [];
+    page.on('request', (req) => {
+      if (req.url().includes('/api/')) api.push(req.url());
+    });
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto('/payments');
+    const button = (name: string) => page.getByRole('button', { name, exact: true });
+    const dialog = page.getByRole('dialog');
+    const detail = page.locator('.detail');
+    await expect(detail).toContainText('Mohan Shah');
+    await expect(detail).toContainText('₹3,200');
+    await expect(detail).toContainText('₹2,000');
+    if (process.env.CAPTURE_PREVIEW)
+      await page.screenshot({ path: '../.tools/sp15-bills-' + width + '.png', fullPage: true });
+    await page.locator('.bill').filter({ hasText: 'Mohan Shah' }).click();
+    await button('Record payment').click();
+    await dialog.getByLabel('Payment (₹)').fill('500.25');
+    await expect(dialog).toContainText('₹699.75');
+    await button('Confirm').click();
+    await expect(page.locator('.billing')).toContainText('₹11,500.25');
+    await button('Record payment').click();
+    await button('UPI').click();
+    await dialog.getByLabel('UPI reference').fill('   ');
+    await button('Confirm').click();
+    await expect(dialog.getByRole('alert')).toContainText('UPI reference');
+    await dialog.getByLabel('UPI reference').fill('DEMO-451');
+    await button('Confirm').click();
+    await expect(detail.locator('.due')).toContainText('₹0');
+    await expect(page.locator('.billing')).toContainText('₹11,500.25');
+    await expect(page.locator('.billing')).toContainText('₹699.75');
+    await page.locator('.entry').filter({ hasText: '₹500.25' }).click();
+    await expect(dialog).toContainText('₹699.75');
+    await expect(dialog).toContainText('₹1,200');
+    await expect(button('Print receipt')).toBeVisible();
+    if (process.env.CAPTURE_PREVIEW)
+      await page.screenshot({ path: '../.tools/sp15-receipt-' + width + '.png' });
+    await button('Done').click();
+    await button('Check out').click();
+    await button('Confirm').click();
+    await expect(detail).toContainText('Checked out');
+    await button('Receipts').click();
+    await page.locator('.receipt').first().click();
+    await expect(dialog).toContainText('DEMO-451');
+    await button('Done').click();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    expect(api).toEqual([]);
+  });
+}
+test('method filters, settlement status, shift totals and hotel isolation', async ({ page }) => {
+  await page.goto('/payments');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await page.getByLabel('Bill status').selectOption('Due');
+  await expect(page.locator('.bill')).toHaveCount(2);
+  await page.getByLabel('Bill status').selectOption('Paid');
+  await expect(page.locator('.bill')).toHaveCount(4);
+  await button('Filters').click();
+  await page.getByLabel('Payment method').selectOption('Cash');
+  await button('Apply filters').click();
+  await expect(page.locator('.bill')).toHaveCount(1);
+  await button('Receipts').click();
+  await expect(page.locator('.receipt')).toHaveCount(1);
+  await button('Clear filters').click();
+  await expect(page.locator('.receipt')).toHaveCount(6);
+  await button('Shift handover').click();
+  await button('Close shift').click();
+  await page.getByLabel('Cash counted').fill('11000');
+  await button('Confirm').click();
+  await button('Payments').click();
+  await expect(page.locator('.billing section').nth(1).locator('strong')).toHaveText('₹0');
+  await expect(page.locator('.billing')).toContainText('₹11,000');
+  await page.getByLabel('Hotel', { exact: true }).selectOption({ label: 'Lakeview Inn' });
+  await expect(page).toHaveURL(/overview$/);
+  await button('Payments').click();
+  await button('Receipts').click();
+  await expect(page.locator('.receipt').first()).toContainText('SP-2-');
+  await expect(page.locator('main')).not.toContainText('Mohan Shah');
+});
