@@ -1,0 +1,45 @@
+.amount {
+  margin: 16px 0;
+  padding: 16px;
+  background: #ecfdf5;
+  color: #065f46;
+  border-radius: 10px;
+  text-align: center;
+}
+.amount strong {
+  display: block;
+  font-size: 26px;
+}
+dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+}
+dt {
+  color: var(--muted);
+}
+dd {
+  text-align: right;
+  font-weight: 600;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media print {
+  dialog.frame[open] {
+    position: static;
+    margin: 0;
+    width: 100%;
+    max-height: none;
+    box-shadow: none;
+  }
+  dialog::backdrop {
+    background: white;
+  }
+  .frame-foot,
+  .frame-head button {
+    display: none;
+  }
+  .frame-body {
+    overflow: visible;
+  }
+}

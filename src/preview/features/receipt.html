@@ -1,0 +1,36 @@
+<dialog #modal class="frame" aria-label="Payment receipt" (close)="receipt = undefined">
+  @if (receipt; as r) {
+    <div class="frame-head">
+      <h2>Payment receipt</h2>
+      <button spButton label="Close receipt" icon="times" (click)="modal.close()"></button>
+    </div>
+    <div class="frame-body">
+      <strong>{{ store.locations[store.site] }} · {{ r.id }}</strong>
+      <em>{{ r.date | date: "d MMM y" }} · Shift {{ r.shift }} · {{ r.actor }}</em>
+      <div class="amount">
+        Received<strong>{{ r.amount | inr }}</strong>
+      </div>
+      <dl>
+        <dt>Guest</dt>
+        <dd>{{ r.stay.name }}</dd>
+        <dt>Room</dt>
+        <dd>{{ r.stay.room.number }}</dd>
+        <dt>Payment method</dt>
+        <dd>{{ r.method }}</dd>
+        @if (r.reference) {
+          <dt>UPI reference</dt>
+          <dd>{{ r.reference }}</dd>
+        }
+        <dt>Balance before</dt>
+        <dd>{{ r.amount + r.balance | inr }}</dd>
+        <dt>Balance after</dt>
+        <dd>{{ r.balance | inr }}</dd>
+      </dl>
+      <em>Demo receipt · No funds transferred · Not a tax invoice</em>
+    </div>
+    <div class="frame-foot">
+      <button spButton (click)="modal.close()">Done</button
+      ><button spButton icon="print" class="primary" (click)="print()">Print receipt</button>
+    </div>
+  }
+</dialog>

@@ -736,3 +736,21 @@ dialog::backdrop,
 @include meta.load-css('workspace');
 
 @include meta.load-css('controls');
+
+@media print {
+  body:has(sp-receipt dialog[open]) * {
+    visibility: hidden;
+  }
+  body:has(sp-receipt dialog[open]) sp-receipt dialog[open],
+  body:has(sp-receipt dialog[open]) sp-receipt dialog[open] * {
+    visibility: visible;
+  }
+  body:has(sp-receipt dialog[open]) main {
+    margin: 0;
+    padding: 0;
+  }
+  body:has(sp-receipt dialog[open]) .wrap > :not(router-outlet, sp-payments),
+  body:has(sp-receipt dialog[open]) sp-payments > :not(sp-receipt) {
+    display: none;
+  }
+}

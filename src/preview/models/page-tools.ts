@@ -54,8 +54,8 @@ export const pages: Record<string, PageTools> = {
   },
   Payments: {
     icon: 'wallet',
-    help: 'Filter unpaid stays by guest, room or type. Drawer, balances and receipt history remain hotel-wide.',
-    fields: [search, type],
+    help: 'Filter bills and receipts by guest, room or type. Method filters match stays with a payment by that method. Totals always cover the hotel.',
+    fields: [search, type, { key: 'method', label: 'Payment method', options: ['Cash', 'UPI'] }],
   },
   'Shift handover': {
     icon: 'arrow-right-arrow-left',

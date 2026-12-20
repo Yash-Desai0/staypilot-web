@@ -78,15 +78,46 @@
           }}
         </p>
       }
-      @if (a.action === "Record payment") {
+      @if (a.action === "Record payment" && a.selected; as stay) {
+        <div class="switcher" role="group" aria-label="Payment method">
+          @for (method of methods; track method) {
+            <button
+              spButton
+              type="button"
+              [icon]="method === 'Cash' ? 'wallet' : 'qrcode'"
+              [attr.aria-pressed]="a.method === method"
+              (click)="a.method = method; a.error = ''"
+            >
+              {{ method }}
+            </button>
+          }
+        </div>
         <label
-          >Method<select [(ngModel)]="a.method">
-            <option>Cash</option>
-            <option>UPI</option>
-          </select></label
-        >
+          >Payment (₹)<input
+            spInput
+            required
+            inputmode="decimal"
+            autocomplete="off"
+            maxlength="16"
+            [(ngModel)]="a.paymentText"
+            (ngModelChange)="a.error = ''"
+        /></label>
+        <div class="line">
+          <button
+            spButton
+            class="plain"
+            type="button"
+            (click)="a.paymentText = (stay.due / 100).toFixed(2); a.error = ''"
+          >
+            Full balance
+          </button>
+          @if (a.remaining !== null) {
+            <strong>Remaining {{ a.remaining | inr }}</strong>
+          }
+        </div>
+        <em>Sample payment only. No money will be transferred.</em>
       }
-      @if (["Close shift", "Record payment", "Owner recount"].includes(a.action)) {
+      @if (["Close shift", "Owner recount"].includes(a.action)) {
         @if (a.action === "Close shift") {
           <p>
             Expected {{ money(store.drawer) }}. This starts a new shift and replaces the previous
@@ -94,7 +125,7 @@
           </p>
         }
         <label
-          >{{ a.action === "Record payment" ? "Payment" : "Cash counted" }} (₹)<input
+          >Cash counted (₹)<input
             spInput
             type="number"
             required

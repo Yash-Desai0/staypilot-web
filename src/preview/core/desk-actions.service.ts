@@ -1,3 +1,6 @@
+import { BillingService } from './billing.service';
+import { Method } from '../models/billing';
+import { parsePaise } from '../utils/billing';
 import { ConfirmationService } from 'primeng/api';
 import { FiltersService } from './filters.service';
 import { overlaps } from '../utils/calendar';
@@ -27,7 +30,14 @@ export class DeskActions {
   time = '16:00';
   amount: number | null = null;
   reason = '';
-  method = 'Cash';
+  method: Method = 'Cash';
+  private billing = inject(BillingService);
+  private paymentKey = '';
+  paymentText = '';
+  get remaining() {
+    const value = parsePaise(this.paymentText);
+    return this.selected && value > 0 && value <= this.selected.due ? this.selected.due - value : null;
+  }
 
   get available() {
     return this.store.data.rooms.filter(
@@ -58,6 +68,10 @@ export class DeskActions {
       return;
     }
     this.action = action;
+    if (action === 'Record payment' && s) {
+      this.paymentKey = crypto.randomUUID();
+      this.paymentText = (s.due / 100).toFixed(2);
+    }
     this.selected = s;
     this.room = r;
     this.error = '';
@@ -86,6 +100,8 @@ export class DeskActions {
   }
   dismiss() {
     this.visible.set(false);
+    this.paymentText = '';
+    this.paymentKey = '';
     this.selected = undefined;
     this.room = undefined;
     this.guest = this.error = this.action = this.reason = '';
@@ -139,26 +155,19 @@ export class DeskActions {
         s.status = 'Cancelled';
         message = 'Cancelled · ' + s.name + ' · ' + this.reason;
         break;
-      case 'Record payment':
-        if (
-          !s ||
-          s.status !== 'In house' ||
-          value <= 0 ||
-          value > s.due ||
-          (this.method === 'UPI' && !this.reason.trim())
-        )
-          return fail('Check the payment amount and reference.');
-        s.due -= value;
-        if (this.method === 'Cash') d.cash += value;
-        message =
-          s.name +
-          ' · ' +
-          this.method +
-          ' · ' +
-          money(value) +
-          (this.method === 'UPI' ? ' · ' + this.reason : '');
-        d.receipts.unshift(message);
-        break;
+      case 'Record payment': {
+        if (!s) return fail('Choose a stay.');
+        const result = this.billing.collect({
+          stay: s,
+          amount: parsePaise(this.paymentText),
+          method: this.method,
+          reference: this.reason,
+          key: this.paymentKey,
+        });
+        if ('error' in result) return fail(result.error);
+        this.dismiss();
+        return;
+      }
       case 'Check out':
         if (!s || s.status !== 'In house' || s.due) return fail('Settle the balance first.');
         s.status = 'Checked out';

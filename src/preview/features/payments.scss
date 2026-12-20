@@ -1,0 +1,138 @@
+.billing .panel {
+  margin: 0;
+  position: relative;
+  color: var(--muted);
+}
+.billing .pi {
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  padding: 8px;
+  background: #eff6ff;
+  color: #2563eb;
+  border-radius: 9px;
+}
+.billing .panel:first-child .pi {
+  color: #b45309;
+  background: #fff5de;
+}
+.billing .panel:nth-child(2) .pi {
+  color: #047857;
+  background: #e2f8ef;
+}
+.billing .panel:nth-child(3) .pi {
+  color: #7c3aed;
+  background: #f3eaff;
+}
+.toolbar {
+  margin-bottom: 12px;
+  gap: 6px;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 14px;
+  align-items: start;
+}
+.detail {
+  scroll-margin-top: calc(var(--bar) + 10px);
+}
+.panel > .line {
+  padding-bottom: 12px;
+}
+button.bill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  border: none;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+  width: 100%;
+  padding: 12px 8px;
+  text-align: left;
+}
+.bill[aria-pressed='true'] {
+  background: #eff6ff;
+  box-shadow: inset 3px 0 #2563eb;
+}
+.end {
+  text-align: right;
+}
+.end em {
+  color: #b45309;
+  font-weight: 600;
+}
+.end em.paid {
+  color: #047857;
+}
+button.receipt {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr 1fr auto;
+  overflow-wrap: anywhere;
+}
+.receipt strong {
+  text-align: right;
+}
+.method {
+  font-size: 12px;
+  background: var(--canvas);
+  padding: 4px 8px;
+  width: fit-content;
+  border-radius: 6px;
+}
+@media (max-width: 1100px) {
+  .billing .pi {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  .workspace {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .bill.stay .grow {
+    flex: 1;
+  }
+  .billing .panel {
+    padding: 12px;
+    font-size: 13px;
+  }
+  .billing strong {
+    font-size: 20px;
+  }
+  .switcher button {
+    padding: 8px;
+    gap: 5px;
+  }
+  .toolbar select {
+    padding: 9px 3px;
+  }
+  .bill.stay {
+    flex-wrap: nowrap;
+  }
+  .bill.stay i {
+    display: none;
+  }
+  button.receipt {
+    grid-template-columns: 1fr 1fr;
+  }
+  .receipt strong {
+    text-align: left;
+  }
+  .receipt .pi {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .billing strong {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+  }
+  .billing em {
+    font-size: 12px;
+  }
+  .toolbar .switcher button {
+    font-size: 13px;
+  }
+}

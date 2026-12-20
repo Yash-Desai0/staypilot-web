@@ -1,11 +1,101 @@
-<div class="line panel">
-  <h2>Outstanding · {{ store.due | inr }}</h2>
-  Cash drawer · {{ store.drawer | inr }}
+<div class="metrics billing">
+  <section class="panel">
+    <span class="pi pi-wallet"></span>Outstanding<strong>{{ store.due | inr }}</strong
+    ><em>In-house guests</em>
+  </section>
+  <section class="panel">
+    <span class="pi pi-money-bill"></span>Cash received<strong>{{ store.data.cash | inr }}</strong
+    ><em>Shift {{ store.data.shift }}</em>
+  </section>
+  <section class="panel">
+    <span class="pi pi-qrcode"></span>UPI received<strong>{{ ledger().upi | inr }}</strong
+    ><em>Shift {{ store.data.shift }}</em>
+  </section>
+  <section class="panel">
+    <span class="pi pi-briefcase"></span>Cash drawer<strong>{{ store.drawer | inr }}</strong
+    ><em>Opening {{ store.data.opening | inr }}</em>
+  </section>
 </div>
-<section class="panel"><sp-stays [items]="unpaid" /></section>
-<section class="panel">
-  <h2>Payment history</h2>
-  @for (line of store.data.receipts; track $index) {
-    <p>{{ line }}</p>
+<div class="line toolbar">
+  <div class="switcher" role="group" aria-label="Billing view">
+    <button spButton icon="file" [attr.aria-pressed]="tab() === 'Bills'" (click)="tab.set('Bills')">
+      Bills
+    </button>
+    <button
+      spButton
+      icon="history"
+      [attr.aria-pressed]="tab() === 'Receipts'"
+      (click)="tab.set('Receipts')"
+    >
+      Receipts
+    </button>
+  </div>
+  @if (tab() === "Bills") {
+    <select aria-label="Bill status" [value]="status()" #choice (change)="status.set(choice.value)">
+      <option value="All">All bills</option>
+      <option value="Due">Balance due</option>
+      <option value="Paid">Paid</option>
+    </select>
   }
-</section>
+</div>
+@if (tab() === "Bills") {
+  <div class="workspace">
+    <section class="panel">
+      <div class="line">
+        <h2>Guest bills</h2>
+        <small>{{ bills().length }} stays</small>
+      </div>
+      @for (s of bills(); track s) {
+        <button
+          spButton
+          class="stay bill"
+          [attr.aria-pressed]="s === selected()"
+          (click)="select(s, details)"
+        >
+          <i>{{ s.name.charAt(0) }}</i>
+          <span class="grow"
+            >{{ s.name }}<em>Room {{ s.room.number }} · {{ s.status }}</em></span
+          >
+          <span class="end"
+            >{{ s.total | inr
+            }}<em [class.paid]="!s.due">{{ s.due ? (s.due | inr) + " due" : "Paid" }}</em></span
+          >
+        </button>
+      } @empty {
+        <p>No matching bills. Try a different status or clear filters.</p>
+      }
+    </section>
+    <section class="panel detail" #details [hidden]="!selected()">
+      @if (selected(); as s) {
+        <sp-bill-details
+          (paying)="focus.set($event)"
+          [stay]="s"
+          [receipts]="history()"
+          (viewReceipt)="receipt.open($event)"
+        />
+      }
+    </section>
+  </div>
+} @else {
+  <section class="panel">
+    <div class="line">
+      <h2>Receipt history</h2>
+      <small>{{ ledger().receipts.length }} receipts</small>
+    </div>
+    @for (r of ledger().receipts; track r.id) {
+      <button spButton class="bill receipt" (click)="receipt.open(r)">
+        <span
+          >{{ r.id }}<em>{{ r.date | date: "d MMM y" }} · Shift {{ r.shift }}</em></span
+        >
+        <span
+          >{{ r.stay.name }}<em>Room {{ r.stay.room.number }}</em></span
+        >
+        <span class="method">{{ r.method }}</span><strong>{{ r.amount | inr }}</strong
+        ><span class="pi pi-angle-right"></span>
+      </button>
+    } @empty {
+      <p>No matching receipts.</p>
+    }
+  </section>
+}
+<sp-receipt #receipt />

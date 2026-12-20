@@ -1,3 +1,4 @@
+import { initialReceipts } from '../utils/billing';
 import { Room, Stay } from '../models/hotel';
 import { money, nights } from '../utils/stay';
 export const day = '2026-12-22';
@@ -76,6 +77,6 @@ export function seed(site: number) {
       'Cash received · ' + names[4] + ' · ' + money(rooms[4].rate),
       'Morning shift closed · ₹200 short',
     ],
-    receipts: [names[4] + ' · Cash · ' + money(rooms[4].rate)],
+    receipts: initialReceipts(site, stays, day),
   };
 }

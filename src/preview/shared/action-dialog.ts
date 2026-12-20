@@ -13,6 +13,7 @@ import { Input } from './input';
   templateUrl: './action-dialog.html',
 })
 export class ActionDialog {
+  readonly methods = ['Cash', 'UPI'] as const;
   readonly a = inject(DeskActions);
   readonly store = inject(HotelStore);
   readonly day = day;

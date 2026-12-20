@@ -1,0 +1,51 @@
+@let guest = stay();
+@let count = nights(guest.from, guest.to);
+<div class="line">
+  <div>
+    <small>Guest bill · Room {{ guest.room.number }}</small>
+    <h2>{{ guest.name }}</h2>
+  </div>
+  <span class="badge" [class.amber]="guest.due">{{ guest.due ? "Balance due" : "Paid" }}</span>
+</div>
+<p>
+  {{ guest.room.type }} · {{ guest.from | date: "d MMM y" }} – {{ guest.to | date: "d MMM y" }} ·
+  {{ guest.status }}
+</p>
+<div class="charge">
+  <div class="line">
+    <strong>Room charge</strong><strong>{{ guest.total | inr }}</strong>
+  </div>
+  <em>{{ count }} {{ count === 1 ? "night" : "nights" }} × {{ guest.total / count | inr }}</em>
+</div>
+<dl>
+  <dt>Bill total</dt>
+  <dd>{{ guest.total | inr }}</dd>
+  <dt>Payments received</dt>
+  <dd>{{ guest.total - guest.due | inr }}</dd>
+</dl>
+<div class="line due">
+  <strong>Balance due</strong><strong>{{ guest.due | inr }}</strong>
+</div>
+@if (guest.due) {
+  <button
+    spButton
+    class="primary"
+    icon="wallet"
+    (click)="paying.emit(guest); actions.open('Record payment', guest)"
+  >
+    Record payment
+  </button>
+} @else if (guest.status === "In house") {
+  <button spButton icon="sign-out" (click)="actions.open('Check out', guest)">Check out</button>
+}
+<h3>Payment history</h3>
+@for (r of receipts(); track r.id) {
+  <button spButton class="entry" [name]="'View receipt ' + r.id" (click)="viewReceipt.emit(r)">
+    <span
+      >{{ r.method }} · {{ r.id }}<em>{{ r.date | date: "d MMM y" }} · Shift {{ r.shift }}</em></span
+    >
+    <strong>{{ r.amount | inr }}</strong><span class="pi pi-angle-right" aria-hidden="true"></span>
+  </button>
+} @empty {
+  <p>No payments yet.</p>
+}
