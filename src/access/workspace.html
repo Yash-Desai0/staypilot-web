@@ -22,14 +22,36 @@
     @if (session.destination() === 'cleaning') {
     <h2>Cleaning tasks</h2>
     <p>Task assignment is coming in SP-07.</p>
-    } @else if (session.destination() === 'desk') { @for (property of [h]; track
-    property.id) {
+    } @else if (session.destination() === 'desk') { @for (property of [h]; track property.id) {
+    <nav aria-label="Desk views">
+      <button
+        [attr.aria-pressed]="!shifts()"
+        [disabled]="session.writing()"
+        (click)="shifts.set(false)"
+      >
+        Reservations
+      </button>
+      <button
+        [attr.aria-pressed]="shifts()"
+        [disabled]="session.writing()"
+        (click)="shifts.set(true)"
+      >
+        Shift handover
+      </button>
+    </nav>
+    @if (shifts()) {
+    <sp-handover
+      [hotel]="property.id"
+      [owner]="property.role === 'OWNER'"
+      (writing)="session.writing.set($event)"
+    />
+    } @else {
     <app-desk
       [hotel]="property.id"
       [owner]="property.role === 'OWNER'"
       (writing)="session.writing.set($event)"
     />
-    } } }
+    } } } }
   </article>
 </section>
 }

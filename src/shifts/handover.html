@@ -1,0 +1,126 @@
+<div class="row">
+  <h2>Shift handover</h2>
+  <button (click)="refresh()" [disabled]="busy()">Refresh handover</button>
+</div>
+@if(stale()){
+<p role="alert">Data may be stale. Refresh and review before continuing.</p>
+} @if(current();as c){
+<p>Updated {{c.asOf|date:'d MMM, HH:mm:ss':'+0530'}} IST · Revision {{c.drawer.revision}}</p>
+<div class="stats">
+  <div>Opening cash<strong data-testid="opening">{{money(c.drawer.openingPaise)}}</strong></div>
+  <div>Cash received<strong>{{money(c.drawer.cashPaise)}}</strong></div>
+  <div>UPI received<strong data-testid="upi">{{money(c.drawer.upiPaise)}}</strong></div>
+  <div>Expected cash<strong data-testid="expected">{{money(c.drawer.expectedPaise)}}</strong></div>
+</div>
+<details>
+  <summary>Open items ({{c.pending.length}})</summary>
+  @for(task of c.pending;track task.resourceId){
+  <p>
+    Room {{task.roomNumber}} · {{task.label}} @if(task.kind==='STAY'){ · {{money(task.amountPaise)}}
+    }
+  </p>
+  }
+</details>
+<form class="row" (ngSubmit)="close()" ngNativeValidate>
+  <label
+    >Counted cash (₹)<input
+      required
+      maxlength="18"
+      inputmode="decimal"
+      name="count"
+      [(ngModel)]="count"
+      [disabled]="busy()||confirming"
+  /></label>
+  @if(parse(count)>=0){<strong>Variance {{money(parse(count)-c.drawer.expectedPaise)}}</strong>}
+  @if(confirming){
+  <p>Open the next shift with {{money(parse(count))}}. This count will be locked.</p>
+  <button type="button" [disabled]="busy()" (click)="confirming=false">Edit count</button>}
+  <button class="primary" [disabled]="busy()||stale()||!(parse(count)>=0)">
+    {{confirming?'Confirm close':'Close shift'}}
+  </button>
+</form>
+@if(comparison();as view){
+<div class="row history">
+  <label
+    >Closed shift<select
+      [disabled]="busy()"
+      [ngModel]="view.snapshot.id"
+      (ngModelChange)="refresh($event)"
+    >
+      @for(s of history();track s.id){
+      <option [value]="s.id">
+        #{{s.closeEvent}} · {{s.closedAt|date:'d MMM y, HH:mm':'+0530'}} IST
+      </option>
+      }
+    </select></label
+  >
+  @if(more()){<button (click)="older()" [disabled]="busy()">Older shifts</button>}
+</div>
+<p>
+  Closed by {{view.snapshot.closedBy}} · Expected {{money(view.snapshot.expectedPaise)}} · Counted
+  {{money(view.snapshot.countedPaise)}}
+</p>
+@for(item of view.items;track item.id){
+<section [attr.data-testid]="item.kind">
+  <div class="row">
+    <h3>@if(item.roomNumber){Room {{item.roomNumber}} · }{{item.label}}</h3>
+    <span [class.resolved]="item.resolutionEvent"
+      >{{item.resolutionEvent?(item.kind==='CASH'?'Recount
+      matched':item.kind==='STAY'?'Settled':'Ready'):item.kind==='CASH'?(item.amountPaise<0?'Shortage':'Surplus'):'Open'}}</span
+    >
+  </div>
+  @if(item.kind!=='CLEANING'){
+  <div class="row">
+    <div>At close <strong>{{money(item.amountPaise)}}</strong></div>
+    <div>Now <strong>{{money(item.currentPaise)}}</strong></div>
+  </div>
+  }@else if(item.resolutionEvent){
+  <p>Ready event #{{item.resolutionEvent}}</p>
+  } @if(item.receiptId){
+  <button [disabled]="busy()" (click)="showReceipt(item)">Receipt #{{item.resolutionEvent}}</button>
+  @if(receipt();as r){@if(r.id===item.receiptId){
+  <p>
+    {{r.method}} {{r.reference}} · {{money(r.amountPaise)}} · {{r.actorName}} ·
+    {{r.recordedAt|date:'d MMM, HH:mm':'+0530'}} IST
+  </p>
+  }} } @if(item.acknowledgedBy){
+  <p>
+    Acknowledged by {{item.acknowledgedBy}} · {{item.acknowledgedAt|date:'d MMM, HH:mm':'+0530'}}
+    IST
+  </p>
+  } @else{<button [disabled]="busy()||stale()" (click)="acknowledge(item)">Acknowledge</button>}
+  @if(item.kind==='CASH'){ @if(item.reviewedBy){
+  <p>
+    {{item.reviewedBy}} recounted {{money(item.recountPaise!)}} · {{item.reviewedAt|date:'d MMM,
+    HH:mm':'+0530'}} IST · {{item.reason}}
+  </p>
+  <p>Review carry-forward. Opening cash remains unchanged.</p>
+  } @else if(owner()){ @if(reviewing){
+  <form (ngSubmit)="review(item)" ngNativeValidate>
+    <label
+      >Recount (₹)<input
+        required
+        name="recount"
+        maxlength="18"
+        inputmode="decimal"
+        [(ngModel)]="recount"
+    /></label>
+    <label>Reason<input required name="reason" maxlength="120" [(ngModel)]="reason" /></label>
+    <button type="button" [disabled]="busy()" (click)="reviewing=false">Back</button>
+    <button class="primary" [disabled]="busy()||stale()">Confirm recount</button>
+  </form>
+  }@else{<button [disabled]="busy()||stale()" (click)="reviewing=true">Owner recount</button>} }}
+</section>
+}@empty{
+<p>No open items at close.</p>
+} @if(view.raised.length){
+<h3>New since close</h3>
+@for(task of view.raised; track task.resourceId){
+<p>
+  Room {{task.roomNumber}} · {{task.label}} @if(task.kind==='STAY'){ · {{money(task.amountPaise)}} }
+</p>
+}} }@else{
+<p>No closed shifts yet.</p>
+} }@else if(busy()){
+<p role="status">Loading shift…</p>
+}

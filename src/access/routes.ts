@@ -1,11 +1,13 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { Handover } from '../shifts/handover';
 import { CanActivateFn, Router, Routes } from '@angular/router';
 import { Session } from '../core/session';
 import { Desk } from '../reservations/desk';
 import { SignIn } from './sign-in';
 
-@Component({ imports: [Desk], templateUrl: './workspace.html' })
+@Component({ imports: [Desk, Handover], templateUrl: './workspace.html' })
 class Workspace {
+  readonly shifts = signal(false);
   readonly session = inject(Session);
 }
 

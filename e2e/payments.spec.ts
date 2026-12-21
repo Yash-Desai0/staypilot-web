@@ -56,11 +56,25 @@ test('H03 concurrent retries, competing payments and hotel isolation', async ({
   expect(await attempts[0].json()).toEqual(await attempts[1].json());
   expect((await post('retry', 101)).status()).toBe(409);
   const remaining = stay.totalPaise - 100;
-  const final = await Promise.all([post('one', remaining), post('two', remaining)]);
+  const current = async () => (await (await request.get(hotel + '/shifts/current')).json()).drawer;
+  const old = await current();
+  const close = () =>
+    request.post(hotel + '/shifts/' + old.shiftId + '/close', {
+      headers,
+      data: { revision: old.revision, countedPaise: old.expectedPaise },
+    });
+  const [cut, payment] = await Promise.all([close(), post('boundary', 1)]);
+  expect(payment.status()).toBe(201);
+  expect([201, 409]).toContain(cut.status());
+  const next = await current();
+  expect(next.expectedPaise).toBe(old.expectedPaise + 1);
+  expect(next.cashPaise).toBe(cut.status() === 201 ? 1 : old.cashPaise + 1);
+  expect((await close()).status()).toBe(409);
+  const final = await Promise.all([post('one', remaining - 1), post('two', remaining - 1)]);
   expect(final.map((r) => r.status()).sort()).toEqual([201, 422]);
   const bill = await (await request.get(path)).json();
   expect(bill.duePaise).toBe(0);
-  expect(bill.receipts).toHaveLength(2);
+  expect(bill.receipts).toHaveLength(3);
   expect((await post('retry', 100)).status()).toBe(200);
   expect((await request.get(path.replace('000000000002', '000000000001'))).status()).toBe(404);
   const staff = await login(page.request, 'ketan');

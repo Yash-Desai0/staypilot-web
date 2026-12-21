@@ -136,7 +136,7 @@ test('owner can update the rate but a stale editor cannot overwrite it', async (
 
 for (const width of [1366, 360]) {
   test(`calendar, room readiness, check-in and split payment at ${width}px`, async ({ page }) => {
-    test.setTimeout(100000);
+    test.setTimeout(150000);
     page.setDefaultTimeout(7000);
     await page.setViewportSize({ width, height: 850 });
     await desk(page.request, 'owner');
@@ -225,6 +225,26 @@ for (const width of [1366, 360]) {
     await button('Review payment').click();
     await button('Confirm payment').click();
     await expect(due).toHaveText('₹1,150.25');
+    await button('Shift handover').click();
+    const expected = page.getByTestId('expected');
+    await expect(expected).toBeVisible();
+    const drawer = Number((await expected.innerText()).replace(/[₹,]/g, ''));
+    const counted = (drawer - 50).toFixed(2);
+    await page.getByLabel('Counted cash (₹)').fill(counted);
+    await button('Close shift').click();
+    await button('Confirm close').click();
+    const cash = page.getByTestId('CASH');
+    const debt = page.getByTestId('STAY').filter({ hasText: name });
+    await expect(cash).toContainText('Now -₹50');
+    await expect(debt).toContainText('At close ₹1,150.25');
+    await expect(debt).toContainText('Now ₹1,150.25');
+    await cash.getByRole('button', { name: 'Acknowledge' }).click();
+    await expect(cash).toContainText('Acknowledged by');
+    await expect(cash).toContainText('Now -₹50');
+    const opening = await page.getByTestId('opening').innerText();
+    await button('Reservations').click();
+    await stay.getByRole('button', { name: 'View bill' }).click();
+    await expect(due).toHaveText('₹1,150.25');
     await page.getByLabel('Payment method').selectOption('UPI');
     await page.getByLabel('UPI reference').fill('DEMO-' + width);
     await button('Review payment').click();
@@ -246,6 +266,31 @@ for (const width of [1366, 360]) {
     );
     if (process.env.CAPTURE_EVIDENCE === 'yes')
       await page.screenshot({ path: `../private-evidence/SP-05-${width}.png`, fullPage: true });
+    await button('Shift handover').click();
+    await expect(debt).toContainText('Settled');
+    await expect(debt).toContainText('At close ₹1,150.25');
+    await expect(debt).toContainText('Now ₹0');
+    await expect(cash).toContainText('Now -₹50');
+    await expect(page.getByTestId('upi')).toHaveText('₹1,150.25');
+    await expect(expected).toHaveText(opening);
+    await debt.getByRole('button', { name: /Receipt #/ }).click();
+    await expect(debt).toContainText('DEMO-' + width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+    if (process.env.CAPTURE_EVIDENCE === 'yes')
+      await page.screenshot({ path: `../private-evidence/SP-06-${width}.png`, fullPage: true });
+    await button('Owner recount').click();
+    await page.getByLabel('Recount (₹)').fill(drawer.toFixed(2));
+    await page.getByLabel('Reason', { exact: true }).fill('Verified spare drawer');
+    await button('Confirm recount').click();
+    await expect(cash).toContainText('Recount matched');
+    await expect(cash).toContainText('At close -₹50');
+    await expect(cash).toContainText('Now ₹0');
+    await button('Refresh handover').click();
+    await expect(page.getByTestId('opening')).toHaveText(opening);
+    await expect(cash).toContainText('Verified spare drawer');
+    await button('Reservations').click();
     await button('Surat Riverside').click();
     await expect(page.getByText('River view twin')).toBeVisible();
     await expect(gap).toBeEnabled();

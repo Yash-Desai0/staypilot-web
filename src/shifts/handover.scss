@@ -1,0 +1,121 @@
+:host {
+  display: block;
+  overflow-wrap: anywhere;
+  color: #1e293b;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+h2,
+h3,
+p,
+label {
+  margin: 6px 0;
+}
+h3 {
+  font-size: 16px;
+}
+p,
+summary {
+  font-size: 14px;
+}
+summary {
+  cursor: pointer;
+  padding: 12px 0;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+  gap: 6px;
+}
+.stats div {
+  padding: 10px;
+  background: #eff6ff;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.stats strong {
+  display: block;
+  font-size: 18px;
+  color: #1d4ed8;
+}
+form,
+section {
+  border: 1px solid #dbe3ef;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 12px;
+}
+form {
+  background: #f8fafc;
+}
+label {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+button,
+select,
+input {
+  min-height: 44px;
+  max-width: 100%;
+  border-radius: 8px;
+  background: white;
+  color: #1d4ed8;
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid #bac9de;
+}
+select,
+input {
+  display: block;
+  margin-top: 5px;
+  color: #1e293b;
+  font-size: 16px;
+  width: 100%;
+}
+button {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 4px 4px 4px 0;
+}
+button.primary {
+  background: #1d4ed8;
+  color: white;
+  width: auto;
+  height: auto;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+span {
+  color: #92400e;
+  background: #fef3c7;
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.resolved {
+  background: #dcfce7;
+  color: #166534;
+}
+.history {
+  margin-top: 18px;
+}
+@media (max-width: 540px) {
+  form.row label,
+  .history label {
+    width: 100%;
+  }
+  .row {
+    gap: 6px;
+  }
+  section {
+    padding: 10px;
+  }
+}
