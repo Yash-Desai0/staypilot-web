@@ -5,10 +5,16 @@ import { provideApi } from './core/providers';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { it, expect, afterEach } from 'vitest';
 import { App } from './app';
+import { OperationsApi } from './operations/operations-api';
 
 function setup() {
   TestBed.configureTestingModule({
-    providers: [provideRouter(routes), provideApi(), provideHttpClientTesting()],
+    providers: [
+      provideRouter(routes),
+      provideApi(),
+      provideHttpClientTesting(),
+      { provide: OperationsApi, useValue: { tasks: async () => [] } },
+    ],
   });
   const fixture = TestBed.createComponent(App);
   fixture.detectChanges();

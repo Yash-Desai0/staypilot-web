@@ -30,12 +30,18 @@ export class ToastService implements OnDestroy {
   resume() {
     this.pause();
     const toast = this.current();
-    if (toast) this.timer = setTimeout(() => this.dismiss(), toast.severity === 'error' ? 8000 : 4500);
+    if (toast)
+      this.timer = setTimeout(() => this.dismiss(), toast.severity === 'error' ? 8000 : 4500);
   }
   dismiss() {
     this.active.set(this.queue.shift() ?? null);
     this.count.set(this.queue.length);
     this.resume();
+  }
+  dismissSuccesses() {
+    this.queue = this.queue.filter((item) => item.severity !== 'success');
+    if (this.current()?.severity === 'success') this.dismiss();
+    else this.count.set(this.queue.length);
   }
   clear() {
     this.epoch++;

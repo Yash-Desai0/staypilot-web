@@ -11,7 +11,14 @@
 </div>
 @if(b.duePaise===0){
 <p class="paid">Paid in full</p>
-} @else if(stay().status==='CHECKED_IN'){ @if(pending();as draft){
+@if(stay().status==='CHECKED_IN'){ @if(confirmingCheckout()){
+<p>Check out this guest and send room {{room()}} to housekeeping?</p>
+<button [disabled]="busy()" (click)="confirmingCheckout.set(false)">Keep stay</button>
+}
+<button class="pay" [disabled]="busy()" (click)="checkout()">
+  {{confirmingCheckout()?'Confirm checkout':'Check out'}}
+</button>
+} } @else if(stay().status==='CHECKED_IN'){ @if(pending();as draft){
 <section>
   <h3>Confirm payment</h3>
   <p>{{money(draft.payment.amountPaise)}} · {{draft.payment.method}} {{draft.payment.reference}}</p>

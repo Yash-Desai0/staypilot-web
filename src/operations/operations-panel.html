@@ -1,0 +1,64 @@
+<div class="row">
+  <h2>{{activity()?'Activity log':'Cleaning tasks'}}</h2>
+  <button (click)="load()" [disabled]="busy()">Refresh</button>
+</div>
+@if(updated()){
+<p>Last refreshed {{updated()|date:'HH:mm:ss':'+0530'}} IST</p>
+} @if(stale()){
+<p role="alert">Updates unavailable. Refresh before continuing.</p>
+} @if(activity()){
+<div class="row">
+  <input
+    type="search"
+    aria-label="Filter loaded activity"
+    placeholder="Filter loaded events by room, action or staff"
+    [value]="search()"
+    (input)="search.set($any($event.target).value)"
+  />
+  @if(search()){<button (click)="search.set('')">Clear filter</button>}
+</div>
+@for(event of filtered();track event.id){
+<section>
+  <div class="row">
+    <strong>{{event.action.replaceAll('_',' ')|titlecase}}</strong> @if(event.roomNumber){<b
+      >Room {{event.roomNumber}}</b
+    >}
+  </div>
+  <p>#{{event.id}} · {{event.actor}} · {{event.recordedAt|date:'d MMM y, HH:mm:ss':'+0530'}} IST</p>
+</section>
+}@empty{ @if(!busy()&&!stale()){
+<p>No matching activity.</p>
+}} @if(more()){<button [disabled]="busy()||stale()" (click)="load(true)">Load older events</button>}
+}@else{ @for(task of tasks();track task.taskId){
+<section [class.priority]="urgency(task.dueAt,now())">
+  <div class="row">
+    <strong>Room {{task.roomNumber}}</strong> @if(urgency(task.dueAt,now());as
+    alert){<b>{{alert}}</b>}
+  </div>
+  <p>
+    {{task.dueAt?('Next arrival · '+ (task.dueAt|date:'d MMM, HH:mm':'+0530')+' IST'):'No scheduled
+    arrival'}}
+  </p>
+  @if(task.state==='DIRTY'){
+  <div class="row">
+    @if(selected()===task.taskId){<button [disabled]="busy()" (click)="selected.set(null)">
+      Back</button
+    >}
+    <button
+      class="primary"
+      [disabled]="busy()||stale()"
+      (click)="ready(task)"
+      [attr.aria-label]="(selected()===task.taskId?'Confirm ready for room ':'Mark ready for room ')+task.roomNumber"
+    >
+      {{selected()===task.taskId?'Confirm ready':'Mark ready'}}
+    </button>
+  </div>
+  }@else{
+  <p>Maintenance hold · Contact the desk</p>
+  }
+</section>
+}@empty{@if(!busy()&&!stale()){
+<p>No rooms waiting for cleaning.</p>
+}} } @if(busy()){
+<p role="status">Updating…</p>
+}

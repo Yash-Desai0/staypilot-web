@@ -1,13 +1,14 @@
 import { Component, inject, signal } from '@angular/core';
 import { Handover } from '../shifts/handover';
+import { OperationsPanel } from '../operations/operations-panel';
 import { CanActivateFn, Router, Routes } from '@angular/router';
 import { Session } from '../core/session';
 import { Desk } from '../reservations/desk';
 import { SignIn } from './sign-in';
 
-@Component({ imports: [Desk, Handover], templateUrl: './workspace.html' })
+@Component({ imports: [Desk, Handover, OperationsPanel], templateUrl: './workspace.html' })
 class Workspace {
-  readonly shifts = signal(false);
+  readonly view = signal<'desk' | 'shifts' | 'tasks' | 'events'>('desk');
   readonly session = inject(Session);
 }
 

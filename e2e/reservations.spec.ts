@@ -135,11 +135,15 @@ test('owner can update the rate but a stale editor cannot overwrite it', async (
 });
 
 for (const width of [1366, 360]) {
-  test(`calendar, room readiness, check-in and split payment at ${width}px`, async ({ page }) => {
-    test.setTimeout(150000);
+  test(`calendar through payment, handover, checkout and room reuse at ${width}px`, async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    test.setTimeout(210000);
     page.setDefaultTimeout(7000);
     await page.setViewportSize({ width, height: 850 });
-    await desk(page.request, 'owner');
+    const ownerPost = await desk(page.request, 'owner');
     await page.goto('/');
     const number = width === 360 ? '206' : '204';
     const name = width === 360 ? 'Mohan Patel' : 'Ketan Desai';
@@ -217,6 +221,15 @@ for (const width of [1366, 360]) {
     const due = page.getByTestId('due');
     await expect(page.locator('.filters')).toHaveCount(0);
     await expect(due).toHaveText('₹3,150.50');
+    await expect(button('Check out')).toHaveCount(0);
+    const stays = async () => (await page.request.get(hotel + '/stays?date=' + today)).json();
+    const original = (await stays()).find(
+      (s: { guestName: string; status: string }) =>
+        s.guestName === name && s.status === 'CHECKED_IN',
+    );
+    const checkout = () =>
+      ownerPost('/stays/' + original.id + '/check-out', { version: original.version });
+    expect((await checkout()).status()).toBe(409);
     const amount = page.getByLabel('Amount (₹)');
     await amount.fill('3150.51');
     await button('Review payment').click();
@@ -290,6 +303,98 @@ for (const width of [1366, 360]) {
     await button('Refresh handover').click();
     await expect(page.getByTestId('opening')).toHaveText(opening);
     await expect(cash).toContainText('Verified spare drawer');
+    await button('Reservations').click();
+    await stay.getByRole('button', { name: 'View bill' }).click();
+    await button('Check out').click();
+    await button('Confirm checkout').click();
+    await expect(stay).toContainText('CHECKED OUT');
+    await expect(card).toContainText('Needs cleaning');
+    expect((await checkout()).status()).toBe(409);
+    const arrival = 'Neha ' + number;
+    const created = await ownerPost('/stays', {
+      roomId: original.roomId,
+      guestName: arrival,
+      guests: 1,
+      arrival: original.arrival,
+      departure: original.departure,
+      arrivalTime: '00:00',
+    });
+    expect(created.status()).toBe(201);
+    const next = await created.json();
+    expect(
+      (await ownerPost('/stays/' + next.id + '/check-in', { version: next.version })).status(),
+    ).toBe(409);
+    await button('Refresh').click();
+    const incoming = page.locator('.stay').filter({ hasText: arrival });
+    await expect(incoming.getByRole('button', { name: 'Check in' })).toBeDisabled();
+    await expect(card).toContainText('Arrival due');
+    await button('Shift handover').click();
+    await expect(expected).toHaveText(opening);
+    await page.getByLabel('Counted cash (₹)').fill(counted);
+    await button('Close shift').click();
+    await button('Confirm close').click();
+    const cleaning = page.getByTestId('CLEANING').filter({ hasText: 'Room ' + number });
+    await expect(cleaning).toContainText('Open');
+    const cleaner = await browser.newContext({ baseURL, viewport: { width, height: 800 } });
+    try {
+      const ready = await desk(cleaner.request, 'nisha');
+      const tasks = await (await cleaner.request.get(hotel + '/tasks')).json();
+      const matches = tasks.filter((t: { roomNumber: string }) => t.roomNumber === number);
+      expect(matches).toHaveLength(1);
+      expect(Object.keys(matches[0]).sort()).toEqual([
+        'dueAt',
+        'roomNumber',
+        'state',
+        'taskId',
+        'version',
+      ]);
+      expect((await cleaner.request.get(hotel + '/events')).status()).toBe(403);
+      const phone = await cleaner.newPage();
+      await phone.goto('/');
+      await expect(phone.getByText('Arrival due').first()).toBeVisible();
+      await expect(phone.locator('body')).not.toContainText(name);
+      await expect(phone.locator('body')).not.toContainText('₹');
+      expect(await phone.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      );
+      if (process.env.CAPTURE_EVIDENCE === 'yes')
+        await phone.screenshot({
+          path: `../private-evidence/SP-07-cleaning-${width}.png`,
+          fullPage: true,
+        });
+      await phone.getByRole('button', { name: 'Mark ready for room ' + number }).click();
+      await phone.getByRole('button', { name: 'Confirm ready for room ' + number }).click();
+      await expect(phone.getByText('No rooms waiting for cleaning.')).toBeVisible();
+      expect(
+        (
+          await ready('/tasks/' + matches[0].taskId + '/ready', { version: matches[0].version })
+        ).status(),
+      ).toBe(409);
+    } finally {
+      await cleaner.close();
+    }
+    await button('Refresh handover').click();
+    await expect(cleaning).toContainText('Ready event');
+    await button('Reservations').click();
+    await expect(card).not.toContainText('Arrival due');
+    await incoming.getByRole('button', { name: 'Check in' }).click();
+    await expect(page.locator('sp-toast-host .toast')).toHaveCount(0);
+    await button('Confirm check-in').click();
+    await expect(incoming).toContainText('CHECKED IN');
+    await button('Activity log').click();
+    await page.getByLabel('Filter loaded activity').fill(number);
+    const log = page.locator('sp-operations');
+    for (const action of ['Checked Out', 'Cleaning Opened', 'Room Ready', 'Checked In'])
+      await expect(log).toContainText(action);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+    if (process.env.CAPTURE_EVIDENCE === 'yes')
+      await page.screenshot({
+        path: `../private-evidence/SP-07-activity-${width}.png`,
+        fullPage: true,
+      });
+    await button('Clear filter').click();
     await button('Reservations').click();
     await button('Surat Riverside').click();
     await expect(page.getByText('River view twin')).toBeVisible();

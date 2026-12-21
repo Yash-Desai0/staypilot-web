@@ -6,6 +6,7 @@ import { ToastService } from '../feedback/toast.service';
 import { DeskApi, Room, Search, Stay } from './desk-api';
 import { RoomCalendar } from './calendar';
 import { GuestBill } from '../billing/guest-bill';
+import { arrivalClock, urgency } from '../operations/arrival';
 import { offset, nights } from '../shared/calendar';
 
 export function hotelDate(offset = 0) {
@@ -23,6 +24,12 @@ type Panel = 'reserve' | 'edit' | 'cancel' | 'check-in' | 'details' | 'bill';
   imports: [FormsModule, CurrencyPipe, RoomCalendar, GuestBill],
 })
 export class Desk implements OnInit {
+  readonly now = arrivalClock();
+  readonly urgency = urgency;
+  async returnToDesk() {
+    this.reset();
+    await this.refresh();
+  }
   private readonly api = inject(DeskApi);
   readonly hotel = input.required<string>();
   readonly owner = input.required<boolean>();
@@ -124,6 +131,7 @@ export class Desk implements OnInit {
   }
 
   choose(room: Room, panel: 'reserve' | 'edit') {
+    this.toast.dismissSuccesses();
     this.reset();
     this.selectedRoom = room;
     this.panel = panel;
@@ -133,6 +141,7 @@ export class Desk implements OnInit {
   }
 
   selectStay(stay: Stay, panel: 'cancel' | 'check-in' | 'details' | 'bill') {
+    this.toast.dismissSuccesses();
     this.reset();
     this.selectedStay = stay;
     this.panel = panel;

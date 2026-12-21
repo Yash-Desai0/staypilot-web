@@ -12,6 +12,7 @@ export interface Room {
   readiness: 'READY' | 'DIRTY' | 'MAINTENANCE';
   available: boolean;
   occupied: boolean;
+  dueAt: string | null;
   version: number;
 }
 

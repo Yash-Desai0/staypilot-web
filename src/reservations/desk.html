@@ -47,6 +47,7 @@
   [room]="numbers().get(guest.roomId) ?? '—'"
   (writing)="writing.emit($event)"
   (close)="reset()"
+  (refreshDesk)="returnToDesk()"
 />
 } @else if (panel) {
 <form class="editor" ngNativeValidate (ngSubmit)="submit()">
@@ -181,6 +182,9 @@
       >
     </div>
     <div>{{room.label}}</div>
+    @if((room.occupied || room.readiness!=='READY') && urgency(room.dueAt,now());as alert){
+    <p role="alert">{{alert}} · Room not ready</p>
+    }
     <p>
       Sleeps {{room.capacity}} · {{room.occupied ? 'Occupied now' : room.readiness === 'DIRTY' ?
       'Needs cleaning' : room.readiness === 'READY' ? 'Ready' : 'Out of service'}}

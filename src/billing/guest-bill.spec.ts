@@ -2,11 +2,17 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { expect, it, vi } from 'vitest';
 import { GuestBill } from './guest-bill';
+import { OperationsApi } from '../operations/operations-api';
 import { PaymentApi } from './payment-api';
 
 function setup() {
   const api = { load: vi.fn(), post: vi.fn() };
-  TestBed.configureTestingModule({ providers: [{ provide: PaymentApi, useValue: api }] });
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: PaymentApi, useValue: api },
+      { provide: OperationsApi, useValue: {} },
+    ],
+  });
   const fixture = TestBed.createComponent(GuestBill);
   fixture.componentRef.setInput('hotel', 'central');
   fixture.componentRef.setInput('room', '204');

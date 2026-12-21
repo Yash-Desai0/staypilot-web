@@ -7,7 +7,10 @@ import { feedbackInterceptor, SILENT_REQUEST } from './feedback.interceptor';
 import { ToastHost } from './toast-host';
 function setup() {
   TestBed.configureTestingModule({
-    providers: [provideHttpClient(withInterceptors([feedbackInterceptor])), provideHttpClientTesting()],
+    providers: [
+      provideHttpClient(withInterceptors([feedbackInterceptor])),
+      provideHttpClientTesting(),
+    ],
   });
   return {
     client: TestBed.inject(HttpClient),
@@ -59,7 +62,9 @@ it('suppresses reads, silent requests, anonymous startup, stale replies and empt
   const { client, http, toast } = setup();
   client.get('/api/list').subscribe();
   http.expectOne('/api/list').flush({ message: 'Loaded' });
-  client.post('/api/auto', {}, { context: new HttpContext().set(SILENT_REQUEST, true) }).subscribe();
+  client
+    .post('/api/auto', {}, { context: new HttpContext().set(SILENT_REQUEST, true) })
+    .subscribe();
   http.expectOne('/api/auto').flush({ message: 'Silent' });
   client.get('/api/v1/me').subscribe({ error: () => {} });
   http.expectOne('/api/v1/me').flush(null, { status: 401, statusText: 'Unauthorized' });
@@ -94,6 +99,20 @@ it('renders plain text, pauses and expires the toast', () => {
   toast.resume();
   vi.advanceTimersByTime(8000);
   expect(toast.current()).toBeNull();
+});
+
+it('removes obsolete success notifications on a new form while preserving errors', () => {
+  vi.useFakeTimers();
+  const { toast } = setup();
+  toast.show('success', 'Checked out');
+  toast.show('error', 'Refresh required');
+  toast.show('success', 'Shift closed');
+  toast.show('error', 'Retry');
+  toast.dismissSuccesses();
+  expect(toast.current()?.message).toBe('Refresh required');
+  expect(toast.pending()).toBe(1);
+  vi.advanceTimersByTime(8000);
+  expect(toast.current()?.message).toBe('Retry');
 });
 
 it('drains mixed bursts in order, cancels old timers and clears the queue', () => {

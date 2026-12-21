@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ToastService } from '../feedback/toast.service';
+import { OperationsApi } from '../operations/operations-api';
 import { Stay } from '../reservations/desk-api';
 import { money, parsePaise } from '../shared/money';
 import { Bill, Payment, PaymentApi } from './payment-api';
@@ -18,6 +19,9 @@ export class GuestBill implements OnInit {
   readonly stay = input.required<Stay>();
   readonly room = input.required<string>();
   readonly close = output<void>();
+  readonly refreshDesk = output<void>();
+  readonly confirmingCheckout = signal(false);
+  private readonly operations = inject(OperationsApi);
   readonly writing = output<boolean>();
   readonly bill = signal<Bill | null>(null);
   readonly busy = signal(false);
@@ -34,6 +38,28 @@ export class GuestBill implements OnInit {
 
   ngOnInit() {
     void this.refresh();
+  }
+  async checkout() {
+    if (this.busy() || this.bill()?.duePaise !== 0 || this.stay().status !== 'CHECKED_IN') return;
+    if (!this.confirmingCheckout()) {
+      this.confirmingCheckout.set(true);
+      return;
+    }
+    this.busy.set(true);
+    this.writing.emit(true);
+    try {
+      await this.operations.checkout(this.hotel(), this.stay().id, this.stay().version);
+      if (this.lifecycle.destroyed) return;
+      this.toast.show('success', 'Guest checked out. Cleaning task created.');
+      this.refreshDesk.emit();
+    } catch {
+      // Re-read the stay before offering another checkout after an uncertain response.
+      if (!this.lifecycle.destroyed) this.refreshDesk.emit();
+    } finally {
+      this.busy.set(false);
+      this.confirmingCheckout.set(false);
+      if (!this.lifecycle.destroyed) this.writing.emit(false);
+    }
   }
   async refresh(preserve = false) {
     this.busy.set(true);

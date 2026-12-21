@@ -1,0 +1,59 @@
+:host {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+h2,
+p {
+  margin: 6px 0;
+}
+p {
+  font-size: 14px;
+}
+section {
+  margin: 12px 0;
+  border: 1px solid #dbe3ef;
+  border-radius: 12px;
+  padding: 14px;
+}
+.priority {
+  background: #fffbeb;
+  border-color: #fcd34d;
+}
+.priority b {
+  color: #92400e;
+}
+button {
+  color: #1d4ed8;
+  background: white;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 1px solid #bac9de;
+}
+button.primary {
+  height: auto;
+  width: auto;
+  background: #1d4ed8;
+  color: white;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+input {
+  min-width: 0;
+  flex: 1 1 260px;
+}
+@media (max-width: 520px) {
+  button.primary {
+    flex: 1;
+  }
+}
