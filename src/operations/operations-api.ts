@@ -40,11 +40,13 @@ export class OperationsApi {
       ),
     );
   }
-  events(hotel: string, cursor?: number) {
-    return firstValueFrom(
+  async events(hotel: string, cursor?: string) {
+    const response = await firstValueFrom(
       this.http.get<Activity[]>(hotelApi(hotel) + '/events', {
+        observe: 'response',
         params: cursor === undefined ? {} : { cursor },
       }),
     );
+    return { rows: response.body ?? [], nextCursor: response.headers.get('X-Next-Cursor') };
   }
 }

@@ -38,7 +38,8 @@ export class OperationsPanel implements OnInit {
   readonly busy = signal(false);
   readonly stale = signal(false);
   readonly updated = signal<number | null>(null);
-  readonly more = signal(false);
+  private readonly cursor = signal<string | null>(null);
+  readonly more = computed(() => this.cursor() !== null);
   readonly selected = signal<string | null>(null);
   private readonly api = inject(OperationsApi);
   private readonly toast = inject(ToastService);
@@ -51,21 +52,22 @@ export class OperationsPanel implements OnInit {
     this.stale.set(true);
     if (error instanceof HttpErrorResponse && [401, 403].includes(error.status)) {
       this.events.set([]);
+      this.cursor.set(null);
       this.tasks.set([]);
     }
   }
   async load(older = false) {
-    if (this.busy()) return;
+    if (this.busy() || (older && (!this.more() || this.stale()))) return;
     this.busy.set(true);
     this.selected.set(null);
     try {
       if (this.activity()) {
-        const rows = await this.api.events(
+        const { rows, nextCursor } = await this.api.events(
           this.hotel(),
-          older ? this.events().at(-1)?.id : undefined,
+          older ? (this.cursor() ?? undefined) : undefined,
         );
         this.events.set(older ? [...this.events(), ...rows] : rows);
-        this.more.set(rows.length === 30);
+        this.cursor.set(nextCursor);
       } else {
         this.tasks.set(await this.api.tasks(this.hotel()));
       }

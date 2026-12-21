@@ -26,14 +26,14 @@
       <button
         [attr.aria-pressed]="view()==='desk'"
         [disabled]="session.writing()"
-        (click)="view.set('desk')"
+        (click)="open('desk')"
       >
         Reservations
       </button>
       <button
         [attr.aria-pressed]="view()==='shifts'"
         [disabled]="session.writing()"
-        (click)="view.set('shifts')"
+        (click)="open('shifts')"
       >
         Shift handover
       </button>
@@ -41,7 +41,7 @@
       <button
         [disabled]="session.writing()"
         [attr.aria-pressed]="view()==='tasks'"
-        (click)="view.set('tasks')"
+        (click)="open('tasks')"
       >
         Housekeeping
       </button>
@@ -49,7 +49,7 @@
       <button
         [disabled]="session.writing()"
         [attr.aria-pressed]="view()==='events'"
-        (click)="view.set('events')"
+        (click)="open('events')"
       >
         Activity log
       </button>

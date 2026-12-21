@@ -146,16 +146,18 @@ for (const width of [1366, 360]) {
     const ownerPost = await desk(page.request, 'owner');
     await page.goto('/');
     const number = width === 360 ? '206' : '204';
+    const total = width === 360 ? '3,150.50' : '3,200';
+    const outstanding = width === 360 ? '₹1,150.25' : '₹1,200';
     const name = width === 360 ? 'Mohan Patel' : 'Ketan Desai';
     const button = (name: string) => page.getByRole('button', { name, exact: true });
     const card = page.locator('.card').filter({ hasText: 'Room ' + number });
     const edit = async (state: string) => {
       await card.getByRole('button', { name: 'Edit' }).click();
       await page.getByRole('combobox', { name: 'Readiness', exact: true }).selectOption(state);
-      await page.getByLabel('Nightly rate', { exact: false }).fill('3150.50');
+      await page.getByLabel('Nightly rate', { exact: false }).fill(total.replace(',', ''));
       await button('Save room').click();
       await expect(card).toBeVisible();
-      await expect(card).toContainText('3,150.50');
+      await expect(card).toContainText(total);
     };
     await expect(card).toBeVisible();
     const today = await page.getByLabel('Arrival', { exact: true }).inputValue();
@@ -178,7 +180,7 @@ for (const width of [1366, 360]) {
     const book = async (guest: string) => {
       await gap.click();
       await page.getByLabel('Guest name').fill(guest);
-      await expect(page.getByText(/Stay total/)).toContainText('3,150.50');
+      await expect(page.getByText(/Stay total/)).toContainText(total);
       await button('Confirm reservation').click();
       await expect(gap).toHaveCount(0);
     };
@@ -220,7 +222,7 @@ for (const width of [1366, 360]) {
     await stay.getByRole('button', { name: 'View bill' }).click();
     const due = page.getByTestId('due');
     await expect(page.locator('.filters')).toHaveCount(0);
-    await expect(due).toHaveText('₹3,150.50');
+    await expect(due).toHaveText('₹' + total);
     await expect(button('Check out')).toHaveCount(0);
     const stays = async () => (await page.request.get(hotel + '/stays?date=' + today)).json();
     const original = (await stays()).find(
@@ -231,13 +233,13 @@ for (const width of [1366, 360]) {
       ownerPost('/stays/' + original.id + '/check-out', { version: original.version });
     expect((await checkout()).status()).toBe(409);
     const amount = page.getByLabel('Amount (₹)');
-    await amount.fill('3150.51');
+    await amount.fill(width === 360 ? '3150.51' : '3200.01');
     await button('Review payment').click();
     await expect(button('Confirm payment')).toHaveCount(0);
-    await amount.fill('2000.25');
+    await amount.fill(width === 360 ? '2000.25' : '2000');
     await button('Review payment').click();
     await button('Confirm payment').click();
-    await expect(due).toHaveText('₹1,150.25');
+    await expect(due).toHaveText(outstanding);
     await button('Shift handover').click();
     const expected = page.getByTestId('expected');
     await expect(expected).toBeVisible();
@@ -249,15 +251,15 @@ for (const width of [1366, 360]) {
     const cash = page.getByTestId('CASH');
     const debt = page.getByTestId('STAY').filter({ hasText: name });
     await expect(cash).toContainText('Now -₹50');
-    await expect(debt).toContainText('At close ₹1,150.25');
-    await expect(debt).toContainText('Now ₹1,150.25');
+    await expect(debt).toContainText('At close ' + outstanding);
+    await expect(debt).toContainText('Now ' + outstanding);
     await cash.getByRole('button', { name: 'Acknowledge' }).click();
     await expect(cash).toContainText('Acknowledged by');
     await expect(cash).toContainText('Now -₹50');
     const opening = await page.getByTestId('opening').innerText();
     await button('Reservations').click();
     await stay.getByRole('button', { name: 'View bill' }).click();
-    await expect(due).toHaveText('₹1,150.25');
+    await expect(due).toHaveText(outstanding);
     await page.getByLabel('Payment method').selectOption('UPI');
     await page.getByLabel('UPI reference').fill('DEMO-' + width);
     await button('Review payment').click();
@@ -273,7 +275,7 @@ for (const width of [1366, 360]) {
     await expect(page.getByText('UPI reference DEMO-' + width)).toBeVisible();
     await expect(page.getByText(/Balance after payment/)).toContainText('₹0');
     await receipts.last().click();
-    await expect(page.getByText(/Balance after payment/)).toContainText('₹1,150.25');
+    await expect(page.getByText(/Balance after payment/)).toContainText(outstanding);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,
     );
@@ -281,10 +283,10 @@ for (const width of [1366, 360]) {
       await page.screenshot({ path: `../private-evidence/SP-05-${width}.png`, fullPage: true });
     await button('Shift handover').click();
     await expect(debt).toContainText('Settled');
-    await expect(debt).toContainText('At close ₹1,150.25');
+    await expect(debt).toContainText('At close ' + outstanding);
     await expect(debt).toContainText('Now ₹0');
     await expect(cash).toContainText('Now -₹50');
-    await expect(page.getByTestId('upi')).toHaveText('₹1,150.25');
+    await expect(page.getByTestId('upi')).toHaveText(outstanding);
     await expect(expected).toHaveText(opening);
     await debt.getByRole('button', { name: /Receipt #/ }).click();
     await expect(debt).toContainText('DEMO-' + width);
@@ -362,6 +364,19 @@ for (const width of [1366, 360]) {
           path: `../private-evidence/SP-07-cleaning-${width}.png`,
           fullPage: true,
         });
+      if (width === 360) {
+        await phone.route('**/tasks/*/ready', (route) => route.abort('internetdisconnected'), {
+          times: 1,
+        });
+        await phone.getByRole('button', { name: 'Mark ready for room ' + number }).click();
+        await phone.getByRole('button', { name: 'Confirm ready for room ' + number }).click();
+        await expect(phone.getByText(/Updates unavailable/)).toBeVisible();
+        await expect(phone.getByText('No rooms waiting for cleaning.')).toHaveCount(0);
+        await expect(
+          phone.getByRole('button', { name: 'Mark ready for room ' + number }),
+        ).toBeDisabled();
+        await phone.getByRole('button', { name: 'Refresh', exact: true }).click();
+      }
       await phone.getByRole('button', { name: 'Mark ready for room ' + number }).click();
       await phone.getByRole('button', { name: 'Confirm ready for room ' + number }).click();
       await expect(phone.getByText('No rooms waiting for cleaning.')).toBeVisible();
@@ -382,6 +397,8 @@ for (const width of [1366, 360]) {
     await button('Confirm check-in').click();
     await expect(incoming).toContainText('CHECKED IN');
     await button('Activity log').click();
+    await expect(page.getByRole('heading', { name: 'Activity log' })).toBeVisible();
+    expect(await page.locator('sp-toast-host .toast').count()).toBe(0);
     await page.getByLabel('Filter loaded activity').fill(number);
     const log = page.locator('sp-operations');
     for (const action of ['Checked Out', 'Cleaning Opened', 'Room Ready', 'Checked In'])
@@ -391,10 +408,20 @@ for (const width of [1366, 360]) {
     );
     if (process.env.CAPTURE_EVIDENCE === 'yes')
       await page.screenshot({
-        path: `../private-evidence/SP-07-activity-${width}.png`,
+        path: `../private-evidence/SP-08-activity-${width}.png`,
         fullPage: true,
       });
     await button('Clear filter').click();
+    if (await button('Load older events').isVisible()) {
+      const entries = log.locator('section');
+      await expect(entries).toHaveCount(30);
+      await button('Load older events').click();
+      await expect(entries.nth(30)).toBeVisible();
+      const ids = (await entries.locator('p').allTextContents()).map((row) =>
+        Number(row.split(' ')[0].slice(1)),
+      );
+      expect(ids.every((id, i) => i === 0 || id < ids[i - 1])).toBe(true);
+    }
     await button('Reservations').click();
     await button('Surat Riverside').click();
     await expect(page.getByText('River view twin')).toBeVisible();

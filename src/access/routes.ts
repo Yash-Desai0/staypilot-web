@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { ToastService } from '../feedback/toast.service';
 import { Handover } from '../shifts/handover';
 import { OperationsPanel } from '../operations/operations-panel';
 import { CanActivateFn, Router, Routes } from '@angular/router';
@@ -6,10 +7,19 @@ import { Session } from '../core/session';
 import { Desk } from '../reservations/desk';
 import { SignIn } from './sign-in';
 
+type DeskView = 'desk' | 'shifts' | 'tasks' | 'events';
+
 @Component({ imports: [Desk, Handover, OperationsPanel], templateUrl: './workspace.html' })
 class Workspace {
-  readonly view = signal<'desk' | 'shifts' | 'tasks' | 'events'>('desk');
+  readonly view = signal<DeskView>('desk');
+  private readonly toast = inject(ToastService);
   readonly session = inject(Session);
+
+  open(view: DeskView) {
+    if (view === this.view()) return;
+    this.toast.dismissSuccesses();
+    this.view.set(view);
+  }
 }
 
 @Component({
