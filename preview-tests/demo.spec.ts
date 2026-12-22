@@ -123,7 +123,22 @@ for (const width of [360, 1366]) {
   });
 }
 
-if (hosted)
+if (hosted) {
+  test('Back keeps the standard scenario when housekeeping blocks desk access', async ({
+    page,
+  }) => {
+    await page.goto(hosted + '#/overview?demo=standard');
+    await page.getByRole('button', { name: 'User profile' }).click();
+    await page.getByLabel('Preview role').selectOption('Housekeeping');
+    const cleaning = hosted + '#/housekeeping?demo=standard';
+    await expect(page).toHaveURL(cleaning);
+    await page.goBack();
+    await expect(page).toHaveURL(cleaning);
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Housekeeping', exact: true })).toBeVisible();
+    await expect(page.locator('sp-demo-guide')).toHaveCount(0);
+  });
+
   test('the standard preview opens separately and links back to the guided demo', async ({
     page,
   }) => {
@@ -140,3 +155,4 @@ if (hosted)
     );
     await expect(page.locator('sp-demo-guide')).toContainText('₹3,200');
   });
+}

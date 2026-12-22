@@ -17,3 +17,5 @@ Use only fictional information. The Angular preview uses local fixtures and role
 ## Codex evidence
 
 The first static rehearsal passed both guided workflows. A new popup test caught the standard preview losing its mode on refresh because navigation replaced the query string. Keeping the mode in the Angular hash fixed the failure. All three tests passed on the rebuilt site. The two journeys also check for API traffic, page errors, missing assets and horizontal overflow. The phone check uses a touch-enabled Chromium viewport. No physical device was used.
+
+The [first deployment](https://github.com/Yash-Desai0/staypilot-web/actions/runs/50960008000) also passed these three checks on the public URL. A wider replay of the standard preview cases with hash routes passed 46 of 47. Pressing Back as Housekeeping redirected correctly but dropped the selected scenario. A new fourth [static test](../preview-tests/demo.spec.ts) reproduced the loss. The role guard now carries the same scenario query as the navigation service.
