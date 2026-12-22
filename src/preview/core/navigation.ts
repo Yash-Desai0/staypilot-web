@@ -2,6 +2,7 @@ import { FiltersService } from '../core/filters.service';
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { HotelStore } from './hotel.store';
+import { previewQuery } from './preview-mode';
 export const groups = [
   { label: 'Dashboard', icon: 'th-large', items: ['Overview'] },
   { label: 'Front desk', icon: 'calendar', items: ['Reservations', 'Rooms'] },
@@ -30,7 +31,7 @@ export class Navigation {
       name = 'Overview';
     }
     void this.router.navigateByUrl(
-      '/' + slug(this.store.cleaner ? 'Housekeeping' : name) + (this.store.demo ? '?demo=204' : ''),
+      '/' + slug(this.store.cleaner ? 'Housekeeping' : name) + previewQuery,
     );
     window.scrollTo(0, 0);
   }

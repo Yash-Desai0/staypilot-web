@@ -23,6 +23,17 @@
                 "src/preview/theme.scss"
               ],
               "outputPath": "dist/preview"
+            },
+            "hosted": {
+              "index": {
+                "input": "src/preview/hosted.html",
+                "output": "index.html"
+              },
+              "baseHref": "/staypilot-web/",
+              "outputPath": {
+                "base": "dist/site",
+                "browser": "staypilot-web"
+              }
             }
           },
           "options": {

@@ -111,8 +111,8 @@
     }
     <router-outlet />
     <footer>
-      Sample data · Refresh to reset stays ·
-      <a [href]="store.demo ? '/overview' : '/overview?demo=204'" target="_blank" rel="noopener">{{
+      Use sample data only · Refresh to reset stays ·
+      <a [href]="alternatePreview" target="_blank" rel="noopener">{{
         store.demo ? "Standard preview" : "Room 204 demo"
       }}</a>
     </footer>

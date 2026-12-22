@@ -1,4 +1,5 @@
 import { DemoGuide } from '../features/demo-guide';
+import { alternatePreview } from '../core/preview-mode';
 import { ToastHost } from '../../feedback/toast-host';
 import { ToastService } from '../../feedback/toast.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -37,6 +38,7 @@ import { Button } from '../shared/button';
   host: { '[class.compact]': 'prefs.options().compact', '[class.narrow]': 'prefs.options().icons' },
 })
 export class Shell {
+  readonly alternatePreview = alternatePreview;
   readonly store = inject(HotelStore);
   readonly nav = inject(Navigation);
   readonly prefs = inject(Preferences);

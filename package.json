@@ -7,6 +7,7 @@
   },
   "scripts": {
     "build": "ng build",
+    "build:demo": "ng build --configuration preview,hosted",
     "test": "ng test",
     "start": "ng serve --proxy-config proxy.json",
     "preview": "ng serve --configuration preview --host 127.0.0.1 --port 4300"

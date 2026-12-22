@@ -5,13 +5,14 @@ import { cleaning, clock } from '../utils/handover';
 import { Injectable, signal } from '@angular/core';
 import { day, locations, roles, seed } from '../data/fixtures';
 import { Room } from '../models/hotel';
+import { guided } from './preview-mode';
 @Injectable({ providedIn: 'root' })
 export class HotelStore {
   readonly revision = signal(0);
   readonly roles = roles;
   readonly locations = locations;
   readonly notifications = new Subject<string>();
-  readonly demo = new URLSearchParams(window.location.search).get('demo') === '204';
+  readonly demo = guided;
   private initialSites() {
     const create = this.demo ? demoHotel : seed;
     return [create(0), create(1)];
